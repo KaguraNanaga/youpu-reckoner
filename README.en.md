@@ -1,160 +1,215 @@
 **English** | [中文](README.md)
 
+<div align="center">
+
 # 有谱 Reckoner
 
 **有依据的判断，白纸黑字的验证（Forecast on the record）**
 
-有谱 Reckoner is a **question-first** macro and geopolitical forecasting skill. A user does not
-need to supply a Polymarket contract. The default workflow operationalizes the event, builds a
-reference class, records official, physical, financial, structural, and event signals, and emits a
-provenance-bearing range with qualitative pathways and revision triggers. Prediction markets are
-optional evidence. Contract rules, books, fees, and payoffs load only for explicit contract or
-trading requests.
+A forecasting tool willing to face the result—right or wrong, the record remains.
 
-The Codex skill name is `$youpu-reckoner`; the Python package is `youpu_reckoner`.
+<img src="docs/images/share-card-taiwan.png" width="420" alt="Youpu Reckoner 100-world share-card demo: roughly 4–8 of 100 observation windows cross the threshold">
 
-## Installation
+<sub>Interface demo generated from test fixtures; not a current Taiwan risk assessment</sub>
 
-Repository: <https://github.com/KaguraNanaga/youpu-reckoner>
+</div>
 
-### Ask an agent to install it (recommended)
+---
 
-For agents that support installing skills from GitHub, paste this instruction directly:
+## What it does not do
+
+Ask whether a Taiwan conflict will begin in the next six months and it will **not** answer with
+3.27%.
+
+Forecasting tools often fall into two camps: one repeats a prediction-market quote and calls it
+“probability”; the other lets a model emit a precise number followed by plausible prose. Both
+have the same problem: **the number has unclear provenance, and few people return to score it.**
+
+## What it does
+
+For the same question, Youpu Reckoner will:
+
+1. **Define the target first.** Does “conflict” mean a full invasion, an armed blockade, or a
+   limited clash? Broad/base/narrow scopes disclose geography, exact dates, event type, measurable
+   threshold, occurrence rule, and near misses.
+2. **Build a reference class.** Numerator, denominator, inclusion rule, period, applicability, and
+   limitations remain visible; similar stories are not treated as identical trials.
+3. **Lay out the evidence.** Official assessments, physical activity, financial pricing,
+   structural exposure, and optional market quotes carry direction, ordinal strength, a rival
+   explanation, and a falsifier. Correlated signals are deduplicated by shared factor.
+4. **Publish a range.** For example, 4%–8%, never a naked pseudo-precise point. The range carries
+   provenance, permit state, assumptions, sensitivities, and a rationale chain; an incomplete
+   target fails construction in code.
+5. **Say what to check next.** Observable signals define what should raise or lower the range, so
+   a news stream becomes a revision checklist.
+6. **Record only with permission.** Personal audit logging is off by default. With explicit
+   authorization, forecasts enter an append-only hash-chained ledger. It is not physically
+   undeletable; silent retrospective edits are detectable by integrity verification.
+
+<div align="center">
+
+<img src="docs/images/report-hero.png" width="820" alt="Youpu Reckoner report hero demo: conclusion and revision conditions on the left, exportable 100-world share card on the right">
+
+<sub>Report demo generated from test fixtures; not a current Taiwan risk assessment</sub>
+
+</div>
+
+Risk phrases and the 10×10 icon array are generated deterministically from the interval. Wording
+comes from a checked-in table rather than renderer improvisation. The pure-SVG card exports to
+PNG and keeps the exact observation period, event criterion, uncalibrated badge, report hash, and
+disclaimer inside the image. Monitoring detail stays in the full HTML dossier instead of being
+truncated on the share card.
+
+## How it differs
+
+| | Typical forecasting tool | Youpu Reckoner |
+|---|---|---|
+| Output | One precise number | A provenance-bearing range, or an honest “cannot estimate” |
+| Number source | Market quote ≈ probability, or direct model output | Analyst range with mandatory provenance, assumptions, and permit state |
+| Process | Black box | Glass box: evidence, assumptions, rivals, and falsifiers are visible |
+| Afterward | Share wins, forget misses | Authorized records remain verifiable and scoreable |
+| Refusal | Rare | `abstain` is a first-class valid result |
+
+Four lifecycle labels describe real states: **开始研判 → 落子并记录 → 等待应验 → 应验复盘**.
+An unpersisted report cannot be called “落子”, and an unresolved forecast cannot be called
+“应验”.
+
+## Quick start
+
+Give this directly to an agent that can install skills from GitHub:
 
 ```text
 Install and use this skill: https://github.com/KaguraNanaga/youpu-reckoner
 ```
 
-After installation, start a new task and invoke it with a prompt such as:
-
-```text
-Use $youpu-reckoner to assess the probability of a global recession in the next six months.
-```
-
-### Manual Codex installation
+Or install manually for Codex:
 
 ```bash
 git clone https://github.com/KaguraNanaga/youpu-reckoner.git ~/.codex/skills/youpu-reckoner
 ```
 
-Then reopen Codex or start a new task and use `$youpu-reckoner`. If `CODEX_HOME` is set, clone to
-`$CODEX_HOME/skills/youpu-reckoner` instead.
+Reopen Codex or start a new task:
 
-### Other agents or a local checkout
-
-If an agent expects a local skill directory, replace the target below with the skills directory
-documented by that agent:
-
-```bash
-git clone https://github.com/KaguraNanaga/youpu-reckoner.git /path/to/your-agent/skills/youpu-reckoner
+```text
+Use $youpu-reckoner to assess the probability of a global recession in the next six months.
 ```
 
-To install only the Python package:
+Other agents can replace the destination with their documented skills directory. To install only
+the Python package:
 
 ```bash
 python3 -m pip install "git+https://github.com/KaguraNanaga/youpu-reckoner.git"
 ```
 
-Core analysis requires no API key. To inspect or configure enhanced sources such as NASA FIRMS
-and EIA, run these commands from the repository:
-
-```bash
-python3 scripts/setup_credentials.py --status
-python3 scripts/setup_credentials.py
-```
-
-## Product language
-
-- **开始研判** starts a new question or an unrecorded working draft.
-- **落子并记录** applies only after the user authorizes personal audit logging and the append succeeds.
-- **等待应验** marks a recorded forecast that remains pending or disputed.
-- **应验复盘** covers resolution, scoring, calibration, and postmortem review.
-
-These labels describe real lifecycle states, not decorative copy. Never call an unpersisted report
-“落子”, and never call an unresolved forecast “应验”.
-
-## Architecture
-
-| Layer | Output | Gate |
-|---|---|---|
-| L1 Evidence | Reference classes and official, physical, financial, structural, event, and optional market signals | Source, direction, ordinal strength, rival, falsifier, and factor deduplication |
-| L2 Analyst | Provenance-bearing plausible range, assumptions, sensitivities, rivals, and permit | `AnalystEstimate` + `AnalystPermit` |
-| L3 Decision (on request) | YES/NO cash flows, hurdles, full-range payoff bounds, and no-trade zone | Explicit contract intent plus executable prices, costs, and depth |
-
-Execution quality is not epistemic confidence. Fees and funding change payoff hurdles rather than
-physical event probabilities. A reference-class gap is descriptive evidence, not an automatic
-investment edge.
-
-Claim ceilings are `calibrated_probability`, `market_quote_only`, `directional_only`, and
-`abstain`. Only a matched, relevant, out-of-sample `CalibrationArtifact` can unlock the first.
-Hand-entered sample-size/ECE scalars cannot. Analyst estimates require a nonzero-width range,
-reference class, assumptions, sensitivities, provenance, evidence dependencies, rival
-explanations, and falsifiers; an unvalidated model remains labeled `permitted_unvalidated`.
-
-## Implemented modules
-
-- `targets`: natural-language questions, broad/base/narrow definitions, exact observation dates,
-  geography, event type, measurable thresholds, occurrence rules, and resolution;
-- `signals`: eight evidence channels, ordinal strength, factor labels, qualitative pathways, and
-  the default macro report;
-- `presentation`: a 10×10 (100-world) icon array, deterministic risk language, pure-SVG share cards,
-  standalone HTML, native-browser PNG export, and same-name report writing;
-- `assessment`: four quality dimensions, claim ceiling, and separate tradability verdict;
-- `snapshots`: immutable content-addressed captures and offline replay;
-- `forecast_log`: append-only SQLite events, hash-chain verification, audit/panel separation;
-- `panel`: first-seen, +24h, T-180/90/30/7/1, and daily-open checkpoints;
-- `calibration`: coverage statuses, clustered bootstrap intervals, sharpness, recalibration, and
-  versioned artifacts;
-- `bounds`: partition overround, touch/depth arb checks, Fréchet bounds, nesting, and contract
-  equivalence;
-- `costs`: timestamped fee schedules, settlement and funding cash flows;
-- `estimate` and `decision`: auditable analyst ranges and full-range paper payoff analysis.
-
-Pathways are disclosure scaffolding, not probability calculators. No public API combines pathway
-intervals into a target probability, and evidence strength is never converted to numeric weights.
-
-Supplementary scope ranges use `ScopeJudgment` and must satisfy broad ≥ base ≥ narrow on both
-bounds. Naked prose intervals never reach Markdown, HTML, or SVG. A macro run can write a
-same-name offline HTML report beside its Markdown output. On desktop, the first screen places the
-conclusion and revision guide on the left and the exportable share card on the right. Narrow
-screens stack the card immediately after the conclusion and before the dossier. The card retains
-the exact observation period, geography, event type, measurable threshold, occurrence rule,
-phrase, interval, 10×10 array, permit state, report hash, and an image-contained disclaimer.
-Criterion text wraps in full rather than ending in an ellipsis. Revision indicators stay in the
-full HTML dossier. The multi-scope instrument, target, evidence, pathway, trigger, and uncertainty
-sections follow below.
-The optional read-only index binds only to `127.0.0.1`:
+Core analysis requires **no API key**. Each run can write a same-name, self-contained, offline
+`.html` beside its Markdown report. The optional local index binds only to `127.0.0.1`:
 
 ```bash
 python3 scripts/serve_reports.py path/to/reports
 ```
 
-Lifecycle projection ignores late snapshots and keeps disputes in follow-up. Simultaneously
-positive YES/NO robust bounds trigger an arbitrage check instead of defaulting to YES. Polymarket
-fees consume each market's `rate`, `exponent`, and `takerOnly` parameters.
+## Why not give one number?
 
-Personal audit logging is disabled unless the user explicitly authorizes it. Fixed-panel research
-is a separate channel. The skill does not place orders, recommend leverage, or output Kelly size.
+Because the apparently useful number is often someone else's quote—containing risk premia, fees,
+liquidity, and access noise—or an estimate with no demonstrated right to claim precision. The
+system enforces four claim ceilings:
 
-## Providers and credentials
+| Level | Permitted statement |
+|---|---|
+| `calibrated_probability` | Only with a matched, relevant, out-of-sample `CalibrationArtifact`; hand-entered sample size or ECE cannot unlock it |
+| `market_quote_only` | Report the quote and its limits without calling it physical probability |
+| `directional_only` | Report direction or scenario consistency without an event percentage |
+| `abstain` | Explain why the target is not resolvable or the evidence cannot identify a probability |
 
-Providers include Polymarket, Kalshi, FRED, BLS, Eurostat, UCDP, EIA, OFAC, ECB, New York Fed,
+Analyst ranges follow a separate `AnalystEstimate` + `AnalystPermit` channel and remain labeled
+`permitted_unvalidated` without passing calibration. Scenario pathways are reasoning scaffolds,
+not calculators: no public function combines pathway intervals into a target probability, and
+ordinal evidence strength never becomes a numeric weight. A gap between a quote and a historical
+base rate is something to explain, not an automatic investment edge.
+
+## Honest limitations
+
+The repository does not bundle a sufficiently large resolved-event history. Until a particular
+domain, horizon, platform, and model version passes relevant out-of-sample validation, most market
+claims should remain `market_quote_only` and most analyst ranges `permitted_unvalidated`.
+**That is an honest limitation, not a blank to fill with a subjective adjustment.** The ledger
+and time are the only final judges of predictive value.
+
+The tool does not place orders or recommend position size or leverage. Decision mode is paper
+analysis and loads only for an explicit contract or trading request. Personal prompts are not
+logged without authorization; the fixed research panel and personal audit ledger are separate.
+
+## Origin
+
+This project began as an experimental fork of
+[komako-workshop's upstream project](https://github.com/komako-workshop/digital-oracle) and retains
+its MIT attribution. The architecture later moved its primary object from a contract to a
+question and stopped treating market efficiency as a default premise: **no one guarantees that a
+market is right, so every probability claim must show its credentials.** Multiple rounds of
+cross-model review and real usage feedback then added operational targets, reference classes,
+factor deduplication, analyst permits, ledgers, calibration gates, and the current presentation
+layer.
+
+“谱” means both having a grounded sense of something and maintaining a structured record such as
+a game score or genealogy. *Reckoner* evokes *dead reckoning*—navigating honestly without visible
+landmarks—and a *day of reckoning*, when the record is checked against reality.
+
+## Technical details
+
+<details>
+<summary><b>Three layers and their gates</b></summary>
+
+| Layer | Output | Gate |
+|---|---|---|
+| L1 Evidence | Reference classes plus official, physical, financial, structural, event, and optional market signals | Source, direction, ordinal strength, rival, falsifier, and factor deduplication |
+| L2 Analyst | Provenance-bearing range, assumptions, sensitivities, rivals, and permit | `AnalystEstimate` + `AnalystPermit` |
+| L3 Decision (on request) | YES/NO cash flows, hurdles, full-range payoff bounds, and a no-trade zone | Explicit contract intent plus executable prices, costs, and depth |
+
+Execution quality is not epistemic confidence. Fees and funding change payoff hurdles rather than
+physical probabilities. `ScopeJudgment` ranges must satisfy broad ≥ base ≥ narrow; naked prose
+intervals never enter rendered output. Simultaneously positive robust YES/NO bounds trigger an
+arbitrage check rather than a default side.
+
+</details>
+
+<details>
+<summary><b>Modules</b></summary>
+
+- `youpu_reckoner.targets`: question-first scopes, exact dates, geography, event type, threshold, and occurrence rule
+- `youpu_reckoner.signals`: eight evidence channels, ordinal strength, factor deduplication, pathways, and default report
+- `youpu_reckoner.presentation`: 100-world array, deterministic phrases, pure SVG, standalone HTML, and native PNG export
+- `youpu_reckoner.assessment`: independent information, resolution, execution, and calibration gates
+- `youpu_reckoner.snapshots`: immutable raw snapshots, content hashes, atomic writes, and offline replay
+- `youpu_reckoner.forecast_log`: append-only SQLite events, hash-chain verification, and separate audit/panel channels
+- `youpu_reckoner.panel`: first-seen, +24h, T-180/90/30/7/1, and daily-open sampling
+- `youpu_reckoner.calibration`: Brier/log loss, Wilson intervals, clustered bootstrap, sharpness, and OOS artifacts
+- `youpu_reckoner.bounds`: overround, touch/depth arb checks, Frechet bounds, nesting, and contract equivalence
+- `youpu_reckoner.costs`: timestamped fee schedules, settlement, and funding cash flows
+- `youpu_reckoner.estimate` / `decision`: auditable analyst ranges and full-range paper payoff analysis
+
+</details>
+
+<details>
+<summary><b>27+ providers, no-key paths first</b></summary>
+
+Polymarket, Kalshi, FRED, BLS, Eurostat, UCDP, EIA/EIA bulk, OFAC, ECB, New York Fed,
 UN Comtrade, UNHCR, HDX, NOAA HMS, NASA FIRMS, GDELT, ReliefWeb, Stooq, Yahoo Finance, Deribit,
 U.S. Treasury, CFTC, CoinGecko, SEC EDGAR, BIS, World Bank, CNN Fear & Greed, and CME FedWatch.
-Retrieval does not establish forecast validity.
 
-Core paths require no API key. Inspect optional credentials only when needed:
+Providers retrieve and normalize data; they do not prove forecast validity. More sources do not
+mean more independent votes. Optional credentials use a local non-echoing wizard and mode `0600`:
 
 ```bash
 python3 scripts/setup_credentials.py --status
-python3 scripts/setup_credentials.py --source firms
 ```
 
-Never paste a secret into chat or source. The wizard stores it locally with mode `0600`. Prefer
-public UCDP downloads, FRED/EIA bulk, UNHCR, HDX, GDELT, and NOAA HMS fallbacks. EIA bulk rejects
-downloads above 100 MB by default unless the caller explicitly opts in.
+See [`references/providers.md`](references/providers.md) and
+[`references/data-sources.md`](references/data-sources.md).
 
-## Longitudinal evaluation
+</details>
+
+<details>
+<summary><b>Ledger and calibration loop</b></summary>
 
 ```bash
 python3 scripts/sample_market_panel.py --config panel.json --ledger forecasts.sqlite --dry-run
@@ -163,13 +218,18 @@ python3 scripts/export_forecast_log.py --ledger forecasts.sqlite --output-dir ex
 python3 scripts/evaluate_forecasts.py export/evaluation.csv --split-date 2026-01-01
 ```
 
-The default artifact release gate requires out-of-sample evaluation, at least 100 independent
-events, a cluster-bootstrap ECE upper bound no greater than five percentage points, and a positive
-lower confidence bound for Brier skill against a frozen baseline.
+Fixed-date evaluation produces an artifact carrying data and split hashes, model version,
+calibration population, and bootstrap intervals. The default release gate requires out-of-sample
+evaluation, at least 100 independent events, cluster-ECE upper bound ≤5pp, and a positive lower
+confidence bound for Brier skill against a frozen baseline.
 
-Read [`SKILL.md`](SKILL.md), [`references/contract-audit.md`](references/contract-audit.md), [`references/methodology.md`](references/methodology.md),
-[`references/evaluation.md`](references/evaluation.md), and
-[`references/decision-and-ledger.md`](references/decision-and-ledger.md).
+</details>
+
+Deep-dive protocols: [`SKILL.md`](SKILL.md) ·
+[`references/contract-audit.md`](references/contract-audit.md) (explicit contract intent only) ·
+[`references/methodology.md`](references/methodology.md) ·
+[`references/evaluation.md`](references/evaluation.md) ·
+[`references/decision-and-ledger.md`](references/decision-and-ledger.md)
 
 ## Test
 
@@ -177,14 +237,10 @@ Read [`SKILL.md`](SKILL.md), [`references/contract-audit.md`](references/contrac
 python3 -m unittest discover -s tests
 ```
 
-The repository does not bundle a sufficiently large resolved-market history. Until a particular
-domain, horizon, platform, and model version passes relevant out-of-sample validation, most
-contract values should remain labeled `market_quote_only`.
-
-[`evals/behavioral_cases.json`](evals/behavioral_cases.json) preserves the contract gates and adds
-question-first regressions for Taiwan risk, recession, Hormuz disruption, and energy crisis.
+[`evals/behavioral_cases.json`](evals/behavioral_cases.json) covers claim gates and question-first
+regressions for Taiwan risk, recession, extreme weather, Hormuz disruption, and energy crises.
 [`evals/trigger_cases.json`](evals/trigger_cases.json) covers macro routing, contract routing, and
-non-triggering programming and casual-chat prompts.
+non-triggering requests.
 
 ## License
 
