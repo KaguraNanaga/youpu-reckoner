@@ -65,12 +65,17 @@ Create a `ForecastTarget` from `youpu_reckoner.targets` with broad, base, and na
 - the user's original question and a versioned target ID;
 - timezone-aware horizon start and end;
 - at least a base operational definition;
+- structured `geography`, `event_type`, measurable `threshold`, and `occurrence_rule` fields for
+  every definition;
 - a resolution basis for each definition;
 - explicit near misses.
 
 Present the three definitions compactly. Continue with `BASE` unless the ambiguity would
 materially change the task; let the user override it. For labels such as “world war”, “collapse”,
-or “energy crisis”, narrow them into observable criteria or abstain.
+“energy crisis”, or “extreme weather”, narrow them into observable criteria or abstain. A
+probability must always travel with its exact observation dates and complete base criterion. If
+the estimate covers “at least once during the horizon” but does not identify a sub-period, say so;
+do not invent a likely month or date.
 
 ### 2. Build a historical reference class
 
@@ -168,9 +173,11 @@ and the exportable share card on the right; below 920px, stack the card immediat
 conclusion and before the dossier. Keep the checked-in 10×10 (100-world) array from
 `make_share_card()`. Never invent a risk phrase: use `risk_phrase()` and `RISK_PHRASE_BANDS`.
 
-The share card must retain the event, interval, 100-world array, permit/calibration label, report
-hash, and a concise disclaimer that travels with the image. Do not put revision indicators, a
-“该盯什么” block, or truncated monitoring prose on the card; keep those details in the HTML dossier.
+The share card must retain the exact observation period, geography, event type, measurable
+threshold, occurrence rule, interval, 100-world array, permit/calibration label, report hash, and
+a concise disclaimer that travels with the image. Criterion text must wrap completely; never
+replace it with an ellipsis. Do not put revision indicators, a “该盯什么” block, or truncated
+monitoring prose on the card; keep those details in the HTML dossier.
 The PNG button uses only native SVG, canvas, and Blob APIs. Do not add a CDN, web font, frontend
 framework, `foreignObject`, or a center-only hero number. For an optional read-only index, run
 `python3 scripts/serve_reports.py OUTPUT_DIR`; it must remain bound to `127.0.0.1`.

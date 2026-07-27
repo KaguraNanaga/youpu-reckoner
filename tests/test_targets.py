@@ -11,6 +11,10 @@ def definition(scope: TargetScope) -> TargetDefinition:
         definition=f"{scope.value} operational definition",
         resolution_basis="final official dataset",
         near_misses=("temporary disruption",),
+        geography="global",
+        event_type="specified macro event",
+        threshold="meets the operational definition",
+        occurrence_rule="at least once during the observation period",
     )
 
 
@@ -66,6 +70,22 @@ class ForecastTargetTests(unittest.TestCase):
                         definition(TargetScope.BASE),
                         definition(TargetScope.BASE),
                     ),
+                }
+            )
+
+    def test_requires_complete_probability_criterion(self):
+        complete = definition(TargetScope.BASE)
+        for field in ("geography", "event_type", "threshold", "occurrence_rule"):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, field):
+                    TargetDefinition(**{**complete.__dict__, field: ""})
+
+    def test_share_card_criterion_cannot_require_truncation(self):
+        with self.assertRaisesRegex(ValueError, "120 characters"):
+            TargetDefinition(
+                **{
+                    **definition(TargetScope.BASE).__dict__,
+                    "threshold": "x" * 121,
                 }
             )
 

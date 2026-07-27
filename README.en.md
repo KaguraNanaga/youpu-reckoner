@@ -93,7 +93,8 @@ explanations, and falsifiers; an unvalidated model remains labeled `permitted_un
 
 ## Implemented modules
 
-- `targets`: natural-language questions, broad/base/narrow definitions, horizons, and resolution;
+- `targets`: natural-language questions, broad/base/narrow definitions, exact observation dates,
+  geography, event type, measurable thresholds, occurrence rules, and resolution;
 - `signals`: eight evidence channels, ordinal strength, factor labels, qualitative pathways, and
   the default macro report;
 - `presentation`: a 10×10 (100-world) icon array, deterministic risk language, pure-SVG share cards,
@@ -117,9 +118,10 @@ bounds. Naked prose intervals never reach Markdown, HTML, or SVG. A macro run ca
 same-name offline HTML report beside its Markdown output. On desktop, the first screen places the
 conclusion and revision guide on the left and the exportable share card on the right. Narrow
 screens stack the card immediately after the conclusion and before the dossier. The card retains
-the title, phrase, interval, 10×10 array, permit state, report hash, and an image-contained
-disclaimer. Revision indicators stay in the full HTML dossier instead of being truncated on the
-share image. The multi-scope instrument, target, evidence, pathway, trigger, and uncertainty
+the exact observation period, geography, event type, measurable threshold, occurrence rule,
+phrase, interval, 10×10 array, permit state, report hash, and an image-contained disclaimer.
+Criterion text wraps in full rather than ending in an ellipsis. Revision indicators stay in the
+full HTML dossier. The multi-scope instrument, target, evidence, pathway, trigger, and uncertainty
 sections follow below.
 The optional read-only index binds only to `127.0.0.1`:
 

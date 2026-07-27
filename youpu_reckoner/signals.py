@@ -244,8 +244,12 @@ def render_macro_report(report: MacroForecastReport) -> str:
     """Render the default forecast report without contract execution details."""
 
     definitions = "\n".join(
-        f"- {item.scope.value}: {sanitize_probability_ranges(item.definition)}；裁定依据："
-        f"{sanitize_probability_ranges(item.resolution_basis)}"
+        f"- {item.scope.value}: {sanitize_probability_ranges(item.definition)}；"
+        f"地区：{sanitize_probability_ranges(item.geography)}；"
+        f"事件类型：{sanitize_probability_ranges(item.event_type)}；"
+        f"判定阈值：{sanitize_probability_ranges(item.threshold)}；"
+        f"发生规则：{sanitize_probability_ranges(item.occurrence_rule)}；"
+        f"裁定依据：{sanitize_probability_ranges(item.resolution_basis)}"
         + (
             f"；不计入：{sanitize_probability_ranges('、'.join(item.near_misses))}"
             if item.near_misses else ""
@@ -300,6 +304,7 @@ def render_macro_report(report: MacroForecastReport) -> str:
     sections = [
         "## 1. 目标口径\n"
         f"原始问题：{sanitize_probability_ranges(report.target.question)}\n\n"
+        f"观察期：{report.target.horizon_start} → {report.target.horizon_end}\n\n"
         f"{definitions}\n\n"
         f"本次采用：{report.adopted_scope.value}。",
         "## 2. 基准区间\n"

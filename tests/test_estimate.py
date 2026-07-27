@@ -81,7 +81,14 @@ class EstimateTests(unittest.TestCase):
             horizon_start="2026-07-27T00:00:00Z",
             horizon_end="2027-01-27T00:00:00Z",
             definitions=(TargetDefinition(
-                TargetScope.BASE, "defined event", "official source", ()
+                TargetScope.BASE,
+                "defined event",
+                "official source",
+                (),
+                geography="global",
+                event_type="defined event",
+                threshold="meets the operational definition",
+                occurrence_rule="at least once during the observation period",
             ),),
             version="v1",
         )
