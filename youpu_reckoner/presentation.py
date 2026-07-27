@@ -160,6 +160,12 @@ def _horizon_label(report: MacroForecastReport) -> str:
     return f"未来{days}天"
 
 
+def _observation_period_label(report: MacroForecastReport) -> str:
+    start = datetime.fromisoformat(report.target.horizon_start.replace("Z", "+00:00"))
+    end = datetime.fromisoformat(report.target.horizon_end.replace("Z", "+00:00"))
+    return f"{start:%Y.%m.%d}—{end:%Y.%m.%d}"
+
+
 def _subject_label(report: MacroForecastReport) -> str:
     """Shorten the question for the card eyebrow without inventing wording."""
 
@@ -176,11 +182,20 @@ def _subject_label(report: MacroForecastReport) -> str:
 
 
 def report_fingerprint(report: MacroForecastReport) -> str:
+    base_definition = report.target.base_definition
     payload = {
         "target_id": report.target.target_id,
         "target_version": report.target.version,
         "horizon_start": report.target.horizon_start,
         "horizon_end": report.target.horizon_end,
+        "base_definition": {
+            "definition": base_definition.definition,
+            "geography": base_definition.geography,
+            "event_type": base_definition.event_type,
+            "threshold": base_definition.threshold,
+            "occurrence_rule": base_definition.occurrence_rule,
+            "resolution_basis": base_definition.resolution_basis,
+        },
         "base_range": report.base_range,
         "permit": report.permit.level.value,
         "as_of": report.estimate.as_of,
@@ -230,6 +245,18 @@ def _wrap_card_title(value: str, *, line_limit: int = 2, chars_per_line: int = 1
     return tuple(lines)
 
 
+def _wrap_card_detail(value: str, *, chars_per_line: int = 43) -> tuple[str, ...]:
+    """Wrap complete criterion text without the ellipsis used for decorative titles."""
+
+    clean = " ".join(_offline_text(value).split())
+    if not clean:
+        raise ValueError("share-card detail cannot be empty")
+    return tuple(
+        clean[index:index + chars_per_line]
+        for index in range(0, len(clean), chars_per_line)
+    )
+
+
 def make_share_card(report: MacroForecastReport) -> str:
     """Return a 1080x1440 SVG containing the complete, honest share card."""
 
@@ -258,7 +285,7 @@ def make_share_card(report: MacroForecastReport) -> str:
     for index, state in enumerate(_icon_states(counts)):
         row, column = divmod(index, 10)
         x = 157 + column * 85
-        y = 700 + row * 39
+        y = 780 + row * 33
         color, opacity = colors[state]
         circles.append(
             f'<circle class="icon-{state}" cx="{x}" cy="{y}" r="13" '
@@ -272,6 +299,17 @@ def make_share_card(report: MacroForecastReport) -> str:
         for index, line in enumerate(title_lines)
     )
     eyebrow = _horizon_label(report)
+    observation_period = _observation_period_label(report)
+    criterion = report.target.base_definition.card_criterion
+    criterion_lines = _wrap_card_detail(f"事件口径｜{criterion}")
+    if len(criterion_lines) > 3:
+        raise ValueError("share-card event criterion must fit within three complete lines")
+    criterion_svg = "\n".join(
+        f'<text x="112" y="{456 + index * 27}" '
+        f'font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" '
+        f'font-size="17" fill="#5F5C55">{_safe(line)}</text>'
+        for index, line in enumerate(criterion_lines)
+    )
     permit_note = (
         "已通过样本外校准"
         if report.permit.level is AnalystPermitLevel.PERMITTED_CALIBRATED
@@ -285,13 +323,13 @@ def make_share_card(report: MacroForecastReport) -> str:
     band_width = max(2.0, 856 * (upper - lower))
     range_label = f"{_compact_percent(lower)}–{_compact_percent(upper)}%"
     tick_marks = "".join(
-        f'<line x1="{112 + 856 * fraction}" y1="588" x2="{112 + 856 * fraction}" '
-        f'y2="602" stroke="#C9C4B8" stroke-width="2" />'
+        f'<line x1="{112 + 856 * fraction}" y1="692" x2="{112 + 856 * fraction}" '
+        f'y2="706" stroke="#C9C4B8" stroke-width="2" />'
         for fraction in (0.0, 0.25, 0.5, 0.75, 1.0)
     )
     return f'''<svg id="share-card" xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440" role="img" aria-labelledby="card-title card-desc">
   <title id="card-title">{_safe(title)}：{_safe(phrase)}</title>
-  <desc id="card-desc">基准区间 {_safe(_percent(lower))} 至 {_safe(_percent(upper))}，{_safe(permit_note)}。{_safe(SHARE_CARD_DISCLAIMER)}</desc>
+  <desc id="card-desc">观察期 {_safe(observation_period)}；事件口径 {_safe(criterion)}；基准区间 {_safe(_percent(lower))} 至 {_safe(_percent(upper))}，{_safe(permit_note)}。{_safe(SHARE_CARD_DISCLAIMER)}</desc>
   <rect width="1080" height="1440" fill="#F1EEE7" />
   <rect x="40" y="40" width="1000" height="1360" rx="28" fill="#FCFBF7" />
   <text x="112" y="112" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" letter-spacing="2" fill="#69665F">{_safe(eyebrow)}</text>
@@ -300,16 +338,18 @@ def make_share_card(report: MacroForecastReport) -> str:
   {title_svg}
   <rect x="112" y="320" width="{phrase_width}" height="58" rx="29" fill="#F6E4DE" />
   <text x="{phrase_center}" y="358" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="600" fill="#B64A35">{_safe(phrase)}</text>
-  <text x="112" y="438" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" letter-spacing="1" fill="#77736B">基准口径 · 概率区间</text>
-  <text x="112" y="532" font-family="Georgia, Songti SC, serif" font-size="92" font-weight="600" fill="#1F1E1B">{escape(range_label, quote=True)}</text>
-  <rect x="112" y="568" width="856" height="16" rx="8" fill="#E7E3DA" />
-  <rect x="{band_x:.1f}" y="568" width="{band_width:.1f}" height="16" rx="8" fill="#B64A35" />
+  <text x="112" y="418" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#4F4C46">观察期｜{_safe(observation_period)}</text>
+  {criterion_svg}
+  <text x="112" y="558" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" letter-spacing="1" fill="#77736B">基准口径 · 概率区间</text>
+  <text x="112" y="642" font-family="Georgia, Songti SC, serif" font-size="88" font-weight="600" fill="#1F1E1B">{escape(range_label, quote=True)}</text>
+  <rect x="112" y="672" width="856" height="16" rx="8" fill="#E7E3DA" />
+  <rect x="{band_x:.1f}" y="672" width="{band_width:.1f}" height="16" rx="8" fill="#B64A35" />
   {tick_marks}
-  <text x="112" y="630" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">0%</text>
-  <text x="326" y="630" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">25%</text>
-  <text x="540" y="630" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">50%</text>
-  <text x="754" y="630" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">75%</text>
-  <text x="968" y="630" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">100%</text>
+  <text x="112" y="734" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">0%</text>
+  <text x="326" y="734" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">25%</text>
+  <text x="540" y="734" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">50%</text>
+  <text x="754" y="734" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">75%</text>
+  <text x="968" y="734" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" fill="#8A867C">100%</text>
   <g aria-label="百世界风险点阵">
     {''.join(circles)}
   </g>
@@ -452,6 +492,8 @@ def _page_header(report: MacroForecastReport) -> str:
     watch = "".join(f'<li>{_safe(item)}</li>' for item in watch_items)
     if not watch:
         watch = "<li>暂无可操作的改判指标</li>"
+    base_definition = target.base_definition
+    observation_period = _observation_period_label(report)
     return (
         f'<header class="hero-copy"><div class="eyebrow"><span>研判档案 · FORECAST RECORD</span>'
         f'<span class="brand-lockup"><b>{_safe(SKILL_BRAND)}</b>'
@@ -460,7 +502,9 @@ def _page_header(report: MacroForecastReport) -> str:
         f'<div class="hero-phrase">{_safe(phrase)}</div>'
         f'<div class="hero-range"><strong>{range_label}</strong>'
         f'<span>基准口径的分析师判断区间</span></div>'
-        f'<p class="hero-dek">区间本身才是判断，不把中心情景包装成精确预测。'
+        f'<p class="hero-dek"><b>观察期：</b>{_safe(observation_period)}；'
+        f'<b>事件口径：</b>{_safe(base_definition.card_criterion)}。'
+        f'区间本身才是判断，不把中心情景包装成精确预测。'
         f'配套卡片可独立保存和分享；完整口径、证据与证伪条件在下方档案中。</p>'
         f'<div class="hero-watch"><span>优先观察</span><ul>{watch}</ul></div>'
         f'<div class="meta"><span>目标 <b>{_safe(target.target_id)} · '
@@ -499,6 +543,10 @@ def _targets_section(report: MacroForecastReport) -> str:
             f'<div class="scope{" adopted" if adopted else ""}"><div class="row1">'
             f'<span class="name">{_SCOPE_NAMES[definition.scope]}{tag}</span>{range_html}'
             f'</div><p>{_safe(definition.definition)}</p>'
+            f'<div class="ex">地区：{_safe(definition.geography)} · '
+            f'事件类型：{_safe(definition.event_type)} · '
+            f'判定阈值：{_safe(definition.threshold)} · '
+            f'发生规则：{_safe(definition.occurrence_rule)}</div>'
             f'<div class="ex">裁定依据：{_safe(definition.resolution_basis)} · '
             f'不计入：{_safe(near_misses)}</div>{relation}</div>'
         )

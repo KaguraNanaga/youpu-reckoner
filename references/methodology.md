@@ -103,12 +103,17 @@ reporting lag, and alternative motives.
 
 For rare geopolitical escalations, regime changes, systemic crises, and other reflexive events:
 
-- require an operational definition;
+- require an operational definition with exact observation dates, geography, event type,
+  measurable threshold, and an occurrence rule;
 - avoid borrowing calibration from unrelated domains;
 - disclose the weak or absent reference class;
 - model narrower precursor events separately;
 - prefer scenario ranges or directional conclusions;
 - use `abstain` when a probability is not identifiable.
+
+For composite labels such as “extreme weather”, enumerate which hazard types count. A probability
+for “at least one event during the horizon” does not identify a likely month or date. Add a
+sub-period only when a separate timing model or documented seasonal distribution supports it.
 
 Policy responses and public forecasts may change the event process itself. Treat this as model
 uncertainty rather than assuming stationary historical relationships.

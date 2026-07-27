@@ -39,6 +39,10 @@ def forecast_target() -> ForecastTarget:
                 f"{scope.value} conflict definition",
                 "official conflict records",
                 ("exercise only",),
+                geography="台海",
+                event_type="大规模军事冲突",
+                threshold="直接武装交火持续至少72小时",
+                occurrence_rule="观察期内至少发生一次",
             )
             for scope in (TargetScope.BROAD, TargetScope.BASE, TargetScope.NARROW)
         ),

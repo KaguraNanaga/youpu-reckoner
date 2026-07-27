@@ -55,6 +55,10 @@ class TargetDefinition:
     resolution_basis: str
     near_misses: tuple[str, ...]
     notes: str = ""
+    geography: str = ""
+    event_type: str = ""
+    threshold: str = ""
+    occurrence_rule: str = ""
 
     def __post_init__(self) -> None:
         if not self.definition.strip():
@@ -63,6 +67,29 @@ class TargetDefinition:
             raise ValueError("resolution_basis cannot be empty")
         if any(not item.strip() for item in self.near_misses):
             raise ValueError("near_misses cannot contain empty values")
+        for name in ("geography", "event_type", "threshold", "occurrence_rule"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} cannot be empty")
+        if len(self.card_criterion) > 120:
+            raise ValueError(
+                "geography, event_type, threshold, and occurrence_rule must total "
+                "120 characters or fewer for complete share-card disclosure"
+            )
+
+    @property
+    def card_criterion(self) -> str:
+        """Concise, complete event criterion safe to carry with a probability."""
+
+        return " · ".join(
+            item.strip()
+            for item in (
+                self.geography,
+                self.event_type,
+                self.threshold,
+                self.occurrence_rule,
+            )
+        )
 
 
 @dataclass(frozen=True)

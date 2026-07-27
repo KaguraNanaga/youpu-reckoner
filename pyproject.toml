@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "youpu-reckoner"
-version = "0.5.0"
+version = "0.6.0"
 description = "Question-first macro forecasting with auditable visual reports and optional contract audit"
 readme = "README.en.md"
 requires-python = ">=3.11"

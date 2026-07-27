@@ -53,6 +53,10 @@ def target(*, naked_range: bool = False) -> ForecastTarget:
                 descriptions[scope],
                 "最终官方冲突资料",
                 ("单纯演习",),
+                geography="台海",
+                event_type="大规模军事冲突",
+                threshold="直接武装交火持续至少72小时",
+                occurrence_rule="观察期内至少发生一次",
             )
             for scope in (TargetScope.BROAD, TargetScope.BASE, TargetScope.NARROW)
         ),
@@ -253,6 +257,9 @@ class PresentationTests(unittest.TestCase):
         self.assertIn(report_fingerprint(candidate)[:10], svg)
         self.assertIn("有谱 Reckoner", svg)
         self.assertIn("有依据的判断，白纸黑字的验证（Forecast on the record）", svg)
+        self.assertIn("观察期｜2026.07.27—2027.01.27", svg)
+        self.assertIn("事件口径｜台海 · 大规模军事冲突 · 直接武装交火持续至少72小时 ·", svg)
+        self.assertIn("观察期内至少发生一次", svg)
         self.assertNotIn("该盯什么", svg)
         self.assertNotIn("民船征用", svg)
         self.assertNotIn("强制登检商船", svg)
@@ -264,6 +271,47 @@ class PresentationTests(unittest.TestCase):
         self.assertNotIn("6.0%", svg)
         self.assertNotIn("foreignObject", svg)
         self.assertIn('width="1080" height="1440"', svg)
+
+    def test_extreme_weather_card_names_period_type_threshold_and_rule(self):
+        candidate = report()
+        weather_target = ForecastTarget(
+            **{
+                **candidate.target.__dict__,
+                "question": "未来六个月长江中下游发生极端高温的可能性？",
+                "definitions": tuple(
+                    TargetDefinition(
+                        **{
+                            **definition.__dict__,
+                            "definition": "达到明确阈值的区域性极端高温过程",
+                            "geography": "长江中下游",
+                            "event_type": "极端高温过程",
+                            "threshold": "至少一个省级行政区连续3天日最高气温≥40°C",
+                            "occurrence_rule": "观察期内至少发生一次",
+                        }
+                    )
+                    for definition in candidate.target.definitions
+                ),
+            }
+        )
+        weather_estimate = analyst(weather_target)
+        weather_report = MacroForecastReport(
+            **{
+                **candidate.__dict__,
+                "target": weather_target,
+                "estimate": weather_estimate,
+                "permit": assess_analyst_estimate(
+                    weather_estimate,
+                    target_defined=True,
+                    target_resolvable=True,
+                ),
+            }
+        )
+        svg = make_share_card(weather_report)
+        self.assertIn("2026.07.27—2027.01.27", svg)
+        self.assertIn("长江中下游 · 极端高温过程", svg)
+        self.assertIn("连续3天日最高气温≥40°C", svg)
+        self.assertIn("观察期内至少发生一次", svg)
+        self.assertNotIn("事件口径｜长江中下游 · 极端高温过程 · 至少一个省级行政区连续3天日最高气温≥4…", svg)
 
     def test_tiny_share_card_uses_quarter_dot_and_note(self):
         candidate = report()
@@ -299,6 +347,9 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("100 世界点阵", html)
         self.assertIn("有谱 Reckoner", html)
         self.assertIn("有依据的判断，白纸黑字的验证（Forecast on the record）", html)
+        self.assertIn("观察期：</b>2026.07.27—2027.01.27", html)
+        self.assertIn("事件口径：</b>台海 · 大规模军事冲突", html)
+        self.assertIn("判定阈值：直接武装交火持续至少72小时", html)
         self.assertIn('link.download = "youpu-reckoner-card.png"', html)
         self.assertIn(
             "页面及分享图片为系统生成的研判输出，不代表本 Skill 及其开发者的个人观点",
