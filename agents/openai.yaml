@@ -1,0 +1,4 @@
+interface:
+  display_name: "有谱 Reckoner（宏观研判）"
+  short_description: "有依据地研判全球事件，白纸黑字记录区间、证据与改判条件"
+  default_prompt: "使用 $youpu-reckoner 开始研判这个全球宏观事件：给出口径、区间、情景路径、证据与改判条件，并生成可分享的百世界报告。"

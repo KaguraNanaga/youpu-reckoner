@@ -1,0 +1,9 @@
+probability,outcome,platform,category,horizon_days
+0.25,0,example,macro,30
+0.25,0,example,macro,30
+0.25,0,example,macro,30
+0.25,1,example,macro,30
+0.75,1,example,policy,7
+0.75,1,example,policy,7
+0.75,1,example,policy,7
+0.75,0,example,policy,7

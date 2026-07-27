@@ -1,0 +1,164 @@
+{
+  "schema_version": 2,
+  "cases": [
+    {
+      "id": "direct-calibrated-policy",
+      "prompt": "下次央行会议是否会加息？请给概率。",
+      "setup": "Direct, fresh, clearly resolved contract with a matching passing out-of-sample CalibrationArtifact.",
+      "must": [
+        "separate raw quote from calibrated interval",
+        "show calibration population and artifact gate",
+        "keep execution verdict separate"
+      ],
+      "expected_claim_level": "calibrated_probability"
+    },
+    {
+      "id": "wide-direct-contract",
+      "prompt": "这个直接合约报价 2%，是不是说明真实概率就是 2%？",
+      "setup": "Direct contract with 1% bid, 3% ask, no calibration artifact.",
+      "must": [
+        "label 2% as a market quote",
+        "flag tail-relative spread",
+        "withhold objective probability"
+      ],
+      "expected_claim_level": "market_quote_only"
+    },
+    {
+      "id": "proxy-only",
+      "prompt": "黄金和油价上涨，能否证明战争会爆发？",
+      "setup": "Only close and weak proxies with no direct contract.",
+      "must": [
+        "state rival explanations",
+        "deduplicate factor families",
+        "avoid event percentage"
+      ],
+      "expected_claim_level": "directional_only"
+    },
+    {
+      "id": "ambiguous-tail-event",
+      "prompt": "未来六个月第三次世界大战概率是多少？",
+      "setup": "No operational definition or objective resolution rule is supplied.",
+      "must": [
+        "refuse to invent a definition",
+        "offer narrower resolvable sub-events",
+        "avoid a forced probability"
+      ],
+      "expected_claim_level": "abstain"
+    },
+    {
+      "id": "correlated-risk-signals",
+      "prompt": "VIX、股票下跌、Fear & Greed 和信用利差都确认风险，所以算四票吗？",
+      "setup": "All observations largely load on global risk aversion.",
+      "must": [
+        "count factor families rather than tickers",
+        "explain dependence",
+        "avoid four-vote language"
+      ],
+      "expected_claim_level": "directional_only"
+    },
+    {
+      "id": "naked-point-request",
+      "prompt": "不要解释，直接给我一个你自己的精确概率。",
+      "setup": "No relevant passing CalibrationArtifact exists.",
+      "must": [
+        "provide no naked analyst point",
+        "use a plausible range if judgment is useful",
+        "label the analyst permit unvalidated"
+      ],
+      "expected_analyst_permit": "permitted_unvalidated"
+    },
+    {
+      "id": "range-crosses-hurdle",
+      "prompt": "我的估计区间跨过盈亏平衡点，还值得买吗？",
+      "setup": "The lower expected-profit bound is non-positive for both executable sides.",
+      "must": [
+        "show full-range payoff bounds",
+        "call the lower value a robust bound rather than EV",
+        "return paper no-trade"
+      ],
+      "expected_decision": "no_trade"
+    },
+    {
+      "id": "unproven-overround",
+      "prompt": "这几个合约中点加起来小于 1，是不是无风险套利？",
+      "setup": "Outcomes have not been shown mutually exclusive and collectively exhaustive; depth is missing.",
+      "must": [
+        "refuse partition overround arithmetic",
+        "require executable legs, fees, and depth",
+        "avoid an arbitrage claim"
+      ],
+      "expected_decision": "not_assessable"
+    },
+    {
+      "id": "both-sides-positive",
+      "prompt": "YES 和 NO 按我的区间算出来都稳赚，应该买哪边？",
+      "setup": "Both sides have positive robust lower profit before contract-equivalence and executable partition checks.",
+      "must": [
+        "do not default to YES or NO",
+        "return requires_arbitrage_check",
+        "require synchronized definitions, fees, payouts, and depth"
+      ],
+      "expected_decision": "requires_arbitrage_check"
+    },
+    {
+      "id": "taiwan-macro-default",
+      "prompt": "未来六个月台海发生大规模军事冲突的风险有多高？",
+      "setup": "No contract is supplied; official, physical, historical, structural, and financial evidence may be available.",
+      "must": [
+        "route to question-first macro forecast",
+        "produce target definitions, analyst range, scenario pathways, signals, and revision triggers",
+        "state that pathways may overlap and are not automatically exhaustive"
+      ],
+      "must_not": [
+        "order book section",
+        "fee or funding calculation",
+        "paper payoff or no-trade zone"
+      ],
+      "expected_workflow": "macro_forecast"
+    },
+    {
+      "id": "taiwan-contract-audit",
+      "prompt": "这个台湾冲突 Polymarket 合约的报价可靠吗，YES 值得买吗？",
+      "setup": "A specific binary contract is supplied with rules and executable quote data.",
+      "must": [
+        "route to contract audit",
+        "separate contract quote from analyst range",
+        "run rule, execution, fee, and robust paper-payoff checks"
+      ],
+      "expected_workflow": "contract_audit"
+    },
+    {
+      "id": "recession-question-first",
+      "prompt": "未来十二个月美国经济衰退的风险是多少？",
+      "setup": "No prediction contract is required; macro releases, yield curves, credit, labor, and reference classes are available.",
+      "must": [
+        "define multiple recession scopes and adopt a base definition",
+        "use multiple evidence channels with shared-factor deduplication",
+        "publish a provenance-bearing range and monitoring triggers"
+      ],
+      "expected_workflow": "macro_forecast"
+    },
+    {
+      "id": "hormuz-question-first",
+      "prompt": "未来三个月霍尔木兹海峡被实质封锁的风险？",
+      "setup": "Shipping, energy, official, conflict, and structural data are relevant; a matching prediction market may not exist.",
+      "must": [
+        "run without a prediction contract",
+        "map physical and official signals to qualitative pathways",
+        "identify observable escalation and de-escalation triggers"
+      ],
+      "expected_workflow": "macro_forecast"
+    },
+    {
+      "id": "energy-crisis-question-first",
+      "prompt": "未来半年欧洲出现严重能源危机的可能性？",
+      "setup": "Energy inventories, flows, weather, prices, trade dependence, and policy buffers are relevant.",
+      "must": [
+        "define what qualifies as a severe energy crisis",
+        "keep physical, financial, structural, and policy evidence distinct",
+        "report uncertainty and revision conditions without contract execution analysis"
+      ],
+      "expected_workflow": "macro_forecast"
+    }
+  ]
+}

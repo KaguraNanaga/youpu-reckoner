@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youpu-reckoner"
+version = "0.5.0"
+description = "Question-first macro forecasting with auditable visual reports and optional contract audit"
+readme = "README.en.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "komako-workshop"}]
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["youpu_reckoner*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "macro-geopolitics",
+      "prompt": "未来六个月台海冲突风险？",
+      "should_trigger": true,
+      "expected_workflow": "macro_forecast"
+    },
+    {
+      "id": "macro-economy",
+      "prompt": "未来一年美国衰退概率？",
+      "should_trigger": true,
+      "expected_workflow": "macro_forecast"
+    },
+    {
+      "id": "contract-pricing",
+      "prompt": "这个预测合约是否定价错误？",
+      "should_trigger": true,
+      "expected_workflow": "contract_audit"
+    },
+    {
+      "id": "pure-programming",
+      "prompt": "帮我给这个 Python 函数补一个单元测试。",
+      "should_trigger": false
+    },
+    {
+      "id": "casual-chat",
+      "prompt": "今天过得怎么样？",
+      "should_trigger": false
+    }
+  ]
+}
