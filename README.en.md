@@ -142,16 +142,7 @@ The tool does not place orders or recommend position size or leverage. Decision 
 analysis and loads only for an explicit contract or trading request. Personal prompts are not
 logged without authorization; the fixed research panel and personal audit ledger are separate.
 
-## Origin
-
-This project began as an experimental fork of
-[komako-workshop's upstream project](https://github.com/komako-workshop/digital-oracle) and retains
-its MIT attribution. The architecture later moved its primary object from a contract to a
-question and stopped treating market efficiency as a default premise: **no one guarantees that a
-market is right, so every probability claim must show its credentials.** Multiple rounds of
-cross-model review and real usage feedback then added operational targets, reference classes,
-factor deduplication, analyst permits, ledgers, calibration gates, and the current presentation
-layer.
+## The name
 
 The name *Youpu* suggests both having a grounded sense of something and keeping a structured,
 reviewable record. *Reckoner* evokes *dead reckoning*—navigating honestly without visible
@@ -247,4 +238,4 @@ non-triggering requests.
 
 ## License
 
-MIT © 2026 komako-workshop — see [LICENSE](LICENSE).
+Released under the MIT License. See [LICENSE](LICENSE) for license and provenance details.

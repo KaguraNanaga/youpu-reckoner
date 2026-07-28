@@ -16,26 +16,38 @@ LEGACY_TOKENS = (
 UPSTREAM_PROVENANCE_URL = (
     "https://github.com/komako-workshop/" + "digital" + "-oracle"
 )
-PROVENANCE_FILES = {"README.md", "README.en.md"}
+PROVENANCE_FILE = "LICENSE"
 
 
 class BrandIdentityTests(unittest.TestCase):
     def test_repository_text_has_no_legacy_brand_tokens(self):
         violations: list[str] = []
         for path in ROOT.rglob("*"):
-            if not path.is_file() or path.suffix not in TEXT_SUFFIXES:
+            if not path.is_file() or (
+                path.suffix not in TEXT_SUFFIXES and path.name != PROVENANCE_FILE
+            ):
                 continue
             if any(part in SKIP_PARTS for part in path.parts):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
-            if path.name in PROVENANCE_FILES:
+            if path.name == PROVENANCE_FILE:
                 if text.count(UPSTREAM_PROVENANCE_URL) != 1:
                     violations.append(str(path.relative_to(ROOT)))
                     continue
                 text = text.replace(UPSTREAM_PROVENANCE_URL, "")
+            elif UPSTREAM_PROVENANCE_URL in text:
+                violations.append(str(path.relative_to(ROOT)))
+                continue
             if any(token in text for token in LEGACY_TOKENS):
                 violations.append(str(path.relative_to(ROOT)))
         self.assertEqual(violations, [])
+
+    def test_readmes_keep_provenance_in_license_only(self):
+        for readme_name in ("README.md", "README.en.md"):
+            readme = (ROOT / readme_name).read_text(encoding="utf-8")
+            self.assertNotIn(UPSTREAM_PROVENANCE_URL, readme)
+        license_text = (ROOT / PROVENANCE_FILE).read_text(encoding="utf-8")
+        self.assertEqual(license_text.count(UPSTREAM_PROVENANCE_URL), 1)
 
     def test_public_identifiers_are_consistent(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")

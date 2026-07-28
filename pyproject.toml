@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "youpu-reckoner"
-version = "0.7.1"
+version = "0.7.2"
 description = "Question-first macro forecasting with auditable visual reports and optional contract audit"
 readme = "README.en.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
-authors = [{name = "komako-workshop"}]
+authors = [{name = "Youpu Reckoner contributors"}]
 dependencies = []
 
 [tool.setuptools.packages.find]
