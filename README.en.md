@@ -8,9 +8,9 @@
 
 A forecasting tool willing to face the result—right or wrong, the record remains.
 
-<img src="docs/images/share-card-taiwan.png" width="420" alt="Youpu Reckoner 100-world share-card demo: roughly 4–8 of 100 observation windows cross the threshold">
+<img src="docs/images/share-card-ukraine-en.png" width="420" alt="Youpu Reckoner English 100-world share-card demo: a durable end to the Russia–Ukraine war within two years">
 
-<sub>Interface demo generated from test fixtures; not a current Taiwan risk assessment</sub>
+<sub>Interface demo generated from test fixtures; not a current Russia–Ukraine forecast</sub>
 
 </div>
 
@@ -18,8 +18,8 @@ A forecasting tool willing to face the result—right or wrong, the record remai
 
 ## What it does not do
 
-Ask whether a Taiwan conflict will begin in the next six months and it will **not** answer with
-3.27%.
+Ask whether the Russia–Ukraine war will reach a durable end within two years and it will **not**
+answer with 27.43%.
 
 Forecasting tools often fall into two camps: one repeats a prediction-market quote and calls it
 “probability”; the other lets a model emit a precise number followed by plausible prose. Both
@@ -48,9 +48,9 @@ For the same question, Youpu Reckoner will:
 
 <div align="center">
 
-<img src="docs/images/report-hero.png" width="820" alt="Youpu Reckoner report hero demo: conclusion and revision conditions on the left, exportable 100-world share card on the right">
+<img src="docs/images/report-hero-ukraine-en.png" width="820" alt="Youpu Reckoner English report hero demo: conclusion and revision conditions on the left, exportable Russia–Ukraine forecast card on the right">
 
-<sub>Report demo generated from test fixtures; not a current Taiwan risk assessment</sub>
+<sub>Report demo generated from test fixtures; not a current Russia–Ukraine forecast</sub>
 
 </div>
 
@@ -102,7 +102,8 @@ python3 -m pip install "git+https://github.com/KaguraNanaga/youpu-reckoner.git"
 ```
 
 Core analysis requires **no API key**. Each run can write a same-name, self-contained, offline
-`.html` beside its Markdown report. The optional local index binds only to `127.0.0.1`:
+`.html` beside its Markdown report. The renderer supports English with `locale="en"` and keeps
+Chinese as its backward-compatible default. The optional local index binds only to `127.0.0.1`:
 
 ```bash
 python3 scripts/serve_reports.py path/to/reports
