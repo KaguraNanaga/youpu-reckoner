@@ -16,6 +16,7 @@ from youpu_reckoner.estimate import (
 )
 from youpu_reckoner.presentation import (
     RISK_PHRASE_BANDS,
+    RISK_PHRASE_BANDS_EN,
     icon_array_counts,
     make_share_card,
     render_html_report,
@@ -171,6 +172,150 @@ def narrow() -> ScopeJudgment:
     )
 
 
+def english_report() -> MacroForecastReport:
+    forecast_target = ForecastTarget(
+        target_id="ukraine-two-year-demo-v1",
+        question="A durable end to the Russia–Ukraine war within the next two years?",
+        horizon_start="2026-07-28T00:00:00Z",
+        horizon_end="2028-07-28T00:00:00Z",
+        definitions=tuple(
+            TargetDefinition(
+                scope,
+                {
+                    TargetScope.BROAD: "A sustained nationwide ceasefire, including an interim arrangement",
+                    TargetScope.BASE: "A durable negotiated end to major hostilities",
+                    TargetScope.NARROW: "A ratified comprehensive peace agreement",
+                }[scope],
+                "Public texts and independent conflict-event records",
+                ("A short unilateral pause", "Unverified local truces"),
+                geography="Russia–Ukraine",
+                event_type={
+                    TargetScope.BROAD: "Sustained nationwide ceasefire",
+                    TargetScope.BASE: "Durable end to major hostilities",
+                    TargetScope.NARROW: "Comprehensive peace agreement",
+                }[scope],
+                threshold={
+                    TargetScope.BROAD: "Nationwide ceasefire holds for 30 days",
+                    TargetScope.BASE: "Formal ceasefire holds for 90 days",
+                    TargetScope.NARROW: "Ratified agreement holds for 180 days",
+                }[scope],
+                occurrence_rule="Before period end",
+            )
+            for scope in (TargetScope.BROAD, TargetScope.BASE, TargetScope.NARROW)
+        ),
+        version="demo-v1",
+    )
+    demo_pathway = ScenarioPathway(
+        pathway_id="negotiated-ceasefire",
+        description="Negotiations produce a durable ceasefire",
+        parent_id=None,
+        indicators=(
+            Indicator(
+                "Formal talks",
+                "A dated agenda covers enforcement and monitoring",
+                "Joint statements and official documents",
+            ),
+            Indicator(
+                "Verified reduction in hostilities",
+                "Independent records show a sustained nationwide decline",
+                "Conflict-event datasets",
+            ),
+        ),
+        falsifiers=("Talks collapse without an enforcement mechanism",),
+    )
+    demo_signal = EvidenceSignal(
+        signal_id="demo-diplomacy-1",
+        channel=EvidenceChannel.OFFICIAL_ASSESSMENT,
+        source="Illustrative source snapshot",
+        observed_at="2026-07-28T00:00:00Z",
+        pathway_ids=("negotiated-ceasefire",),
+        direction=SignalDirection.RAISES,
+        strength=SignalStrength.MODERATE,
+        strength_rationale="Illustrative evidence only; no current-data claim",
+        shared_factor="negotiation-viability",
+        rival_explanation="Talks may be tactical rather than settlement-oriented",
+        falsifier="No enforceable monitoring terms emerge",
+    )
+    estimate = AnalystEstimate(
+        target_id=forecast_target,
+        as_of="2026-07-28T00:00:00Z",
+        plausible_lower=0.18,
+        plausible_upper=0.32,
+        central_probability=0.24,
+        assumptions=("Illustrative interface fixture; not a current forecast",),
+        sensitivity=("An enforceable agreement would materially raise the range",),
+        reference_class=ReferenceClass(
+            "demo-conflict-termination-class",
+            6,
+            24,
+            "Illustrative coding rule",
+            "1945",
+            "2025",
+            "Demonstration only; not validated for this conflict",
+            0.10,
+            0.40,
+        ),
+        evidence_dependencies=(
+            EvidenceDependency(
+                "demo-diplomacy-1",
+                "diplomacy",
+                "negotiation-viability",
+                "v1",
+                "Illustrative source snapshot",
+                "2026-07-28T00:00:00Z",
+            ),
+        ),
+        rationale=AuditableRationale(
+            inputs=("demo-diplomacy-1",),
+            transformations=("Structured illustrative judgment",),
+            judgment_calls=("Retain a wide interval",),
+            rival_explanations=("Negotiations may remain tactical",),
+            falsifiers=("No enforceable monitoring terms emerge",),
+            signal_ids=("demo-diplomacy-1",),
+            pathway_ids=("negotiated-ceasefire",),
+        ),
+        provenance=EstimateProvenance(
+            EstimateKind.ANALYST_MODEL,
+            "README interface fixture",
+            "demo-v1",
+        ),
+    )
+    permit = assess_analyst_estimate(
+        estimate,
+        target_defined=True,
+        target_resolvable=True,
+    )
+    return MacroForecastReport(
+        target=forecast_target,
+        adopted_scope=TargetScope.BASE,
+        estimate=estimate,
+        permit=permit,
+        pathways=(demo_pathway,),
+        signals=(demo_signal,),
+        coverage_note="Illustrative pathways may overlap and are not exhaustive.",
+        revision_note="Interface fixture; no historical forecast version.",
+        uncertainty_sources=(
+            "Leadership intent and bargaining constraints are only partially observable",
+        ),
+        scope_judgments=(
+            ScopeJudgment(
+                TargetScope.BROAD,
+                0.26,
+                0.43,
+                ("Includes an interim nationwide ceasefire",),
+                "A superset of the base event",
+            ),
+            ScopeJudgment(
+                TargetScope.NARROW,
+                0.10,
+                0.20,
+                ("Requires a ratified comprehensive settlement",),
+                "A subset of the base event",
+            ),
+        ),
+    )
+
+
 class ScopeMonotonicityTests(unittest.TestCase):
     def test_valid_scope_objects_work_in_any_order(self):
         for ordering in permutations((broad(), narrow())):
@@ -243,6 +388,28 @@ class PresentationTests(unittest.TestCase):
         crossed = risk_phrase(0.08, 0.12)
         self.assertIn(crossed.split(" · ")[0], {item[1] for item in RISK_PHRASE_BANDS})
         self.assertIn(crossed.split(" · ")[1], {"偏高", "偏低"})
+
+    def test_english_phrase_dictionary_and_locale_validation(self):
+        cases = (
+            ((0.001, 0.009), "Extremely unlikely"),
+            ((0.01, 0.08), "Unlikely, but not negligible"),
+            ((0.11, 0.30), "A meaningful possibility"),
+            ((0.35, 0.60), "Roughly even odds"),
+            ((0.70, 0.85), "Likely"),
+            ((0.91, 0.95), "Extremely likely"),
+        )
+        self.assertEqual(
+            tuple(item[1] for item in RISK_PHRASE_BANDS_EN),
+            tuple(expected for _, expected in cases),
+        )
+        for interval, expected in cases:
+            self.assertEqual(risk_phrase(*interval, locale="en"), expected)
+        self.assertIn(
+            risk_phrase(0.08, 0.12, locale="en").split(" · ")[1],
+            {"higher side", "lower side"},
+        )
+        with self.assertRaisesRegex(ValueError, "locale must be one of"):
+            risk_phrase(0.10, 0.20, locale="fr")
 
     def test_share_card_has_exact_dots_badge_and_no_center(self):
         candidate = report()
@@ -374,12 +541,57 @@ class PresentationTests(unittest.TestCase):
         self.assertNotIn("分享卡 —— 保存为图片传播", html)
         self.assertNotIn("https://example.test", html)
 
+    def test_english_card_and_report_use_english_interface_copy(self):
+        candidate = english_report()
+        svg = make_share_card(candidate, locale="en")
+        self.assertEqual(svg.count('class="icon-solid"'), 18)
+        self.assertEqual(svg.count('class="icon-halftone"'), 14)
+        self.assertEqual(svg.count('class="icon-quiet"'), 68)
+        self.assertIn("Next two years", svg)
+        self.assertIn("A durable end to the", svg)
+        self.assertIn("Russia–Ukraine war", svg)
+        self.assertIn("Observation period | 2026.07.28—2028.07.28", svg)
+        self.assertIn("Event criterion | Russia–Ukraine · Durable end", svg)
+        self.assertIn("Base scope · probability range", svg)
+        self.assertIn("18–32%", svg)
+        self.assertIn("A meaningful possibility", svg)
+        self.assertIn("Analyst judgment · uncalibrated", svg)
+        self.assertIn("not the personal view of the Skill or its developers", svg)
+        self.assertNotIn("观察期｜", svg)
+        self.assertNotIn("基准口径", svg)
+        self.assertNotIn("分析师判断", svg)
+
+        html = render_html_report(candidate, locale="en-US")
+        self.assertIn('<html lang="en">', html)
+        self.assertIn("FORECAST RECORD", html)
+        self.assertIn("Save as image", html)
+        self.assertIn("Generating…", html)
+        self.assertIn("Multi-scope judgment ranges", html)
+        self.assertIn("Target definition — what exactly are we forecasting?", html)
+        self.assertIn("Evidence ledger — every signal shows its working", html)
+        self.assertIn("Scenario pathways — how the event could unfold", html)
+        self.assertIn("Revision triggers — what would change the judgment", html)
+        self.assertIn("Main sources of uncertainty", html)
+        self.assertNotIn("保存为图片", html)
+        self.assertNotIn("研判档案 · FORECAST RECORD", html)
+
     def test_write_html_report_creates_same_name_sibling(self):
         with tempfile.TemporaryDirectory() as directory:
             markdown = Path(directory) / "taiwan.md"
             output = write_html_report(report(), markdown, open_browser=False)
             self.assertEqual(output, markdown.with_suffix(".html"))
             self.assertIn("<!doctype html>", output.read_text(encoding="utf-8"))
+
+    def test_write_html_report_accepts_english_locale(self):
+        with tempfile.TemporaryDirectory() as directory:
+            markdown = Path(directory) / "ukraine-demo.md"
+            output = write_html_report(
+                english_report(),
+                markdown,
+                open_browser=False,
+                locale="en",
+            )
+            self.assertIn('<html lang="en">', output.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

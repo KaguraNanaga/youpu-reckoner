@@ -46,15 +46,25 @@ class BrandIdentityTests(unittest.TestCase):
         self.assertIn("$youpu-reckoner", interface)
 
     def test_readme_demo_images_are_checked_in(self):
-        image_paths = (
-            "docs/images/share-card-taiwan.png",
-            "docs/images/report-hero.png",
-        )
-        for readme_name in ("README.md", "README.en.md"):
+        readme_images = {
+            "README.md": (
+                "docs/images/share-card-taiwan.png",
+                "docs/images/report-hero.png",
+            ),
+            "README.en.md": (
+                "docs/images/share-card-ukraine-en.png",
+                "docs/images/report-hero-ukraine-en.png",
+            ),
+        }
+        for readme_name, image_paths in readme_images.items():
             readme = (ROOT / readme_name).read_text(encoding="utf-8")
             for image_path in image_paths:
                 self.assertIn(image_path, readme)
-        for image_path in image_paths:
+        for image_path in {
+            image_path
+            for image_paths in readme_images.values()
+            for image_path in image_paths
+        }:
             payload = (ROOT / image_path).read_bytes()
             self.assertTrue(payload.startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertGreater(len(payload), 10_000)

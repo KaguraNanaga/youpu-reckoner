@@ -166,12 +166,16 @@ Use `MacroForecastReport` and `render_macro_report()` or follow its exact sectio
 In section 8, do not expand the order book or calculate a trade. Direct the user to contract audit
 mode if they want execution analysis.
 
-After writing the Markdown report, call `write_html_report(report, markdown_path)`. This writes a
-same-name, self-contained HTML sibling and opens it only when a graphical environment is
-available. On desktop, the first screen must place the conclusion and reading guide on the left
-and the exportable share card on the right; below 920px, stack the card immediately after the
-conclusion and before the dossier. Keep the checked-in 10×10 (100-world) array from
-`make_share_card()`. Never invent a risk phrase: use `risk_phrase()` and `RISK_PHRASE_BANDS`.
+After writing the Markdown report, call `write_html_report(report, markdown_path, locale=...)`.
+Use `locale="en"` for an English-language analysis and `locale="zh-CN"` for Chinese; Chinese
+remains the backward-compatible default. The selected locale must govern the full interface,
+including the deterministic risk phrase, share card, dossier headings, and image-export status
+copy. This writes a same-name, self-contained HTML sibling and opens it only when a graphical
+environment is available. On desktop, the first screen must place the conclusion and reading
+guide on the left and the exportable share card on the right; below 920px, stack the card
+immediately after the conclusion and before the dossier. Keep the checked-in 10×10 (100-world)
+array from `make_share_card()`. Never invent a risk phrase: use `risk_phrase()` and the checked-in locale
+dictionaries `RISK_PHRASE_BANDS` / `RISK_PHRASE_BANDS_EN`.
 
 The share card must retain the exact observation period, geography, event type, measurable
 threshold, occurrence rule, interval, 100-world array, permit/calibration label, report hash, and
