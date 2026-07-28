@@ -13,6 +13,10 @@ LEGACY_TOKENS = (
     "Digital" + " Oracle",
     "DIGITAL" + "_ORACLE",
 )
+UPSTREAM_PROVENANCE_URL = (
+    "https://github.com/komako-workshop/" + "digital" + "-oracle"
+)
+PROVENANCE_FILES = {"README.md", "README.en.md"}
 
 
 class BrandIdentityTests(unittest.TestCase):
@@ -24,6 +28,11 @@ class BrandIdentityTests(unittest.TestCase):
             if any(part in SKIP_PARTS for part in path.parts):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
+            if path.name in PROVENANCE_FILES:
+                if text.count(UPSTREAM_PROVENANCE_URL) != 1:
+                    violations.append(str(path.relative_to(ROOT)))
+                    continue
+                text = text.replace(UPSTREAM_PROVENANCE_URL, "")
             if any(token in text for token in LEGACY_TOKENS):
                 violations.append(str(path.relative_to(ROOT)))
         self.assertEqual(violations, [])
@@ -35,6 +44,20 @@ class BrandIdentityTests(unittest.TestCase):
         self.assertIn("name: youpu-reckoner", skill)
         self.assertIn('name = "youpu-reckoner"', project)
         self.assertIn("$youpu-reckoner", interface)
+
+    def test_readme_demo_images_are_checked_in(self):
+        image_paths = (
+            "docs/images/share-card-taiwan.png",
+            "docs/images/report-hero.png",
+        )
+        for readme_name in ("README.md", "README.en.md"):
+            readme = (ROOT / readme_name).read_text(encoding="utf-8")
+            for image_path in image_paths:
+                self.assertIn(image_path, readme)
+        for image_path in image_paths:
+            payload = (ROOT / image_path).read_bytes()
+            self.assertTrue(payload.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertGreater(len(payload), 10_000)
 
 
 if __name__ == "__main__":
