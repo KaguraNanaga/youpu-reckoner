@@ -1,10 +1,10 @@
-**English** | [中文](README.md)
+**English** | [Chinese](README.md)
 
 <div align="center">
 
-# 有谱 Reckoner
+# Youpu Reckoner
 
-**有依据的判断，白纸黑字的验证（Forecast on the record）**
+**Evidence-backed judgments, forecasts on the record.**
 
 A forecasting tool willing to face the result—right or wrong, the record remains.
 
@@ -70,9 +70,9 @@ truncated on the share card.
 | Afterward | Share wins, forget misses | Authorized records remain verifiable and scoreable |
 | Refusal | Rare | `abstain` is a first-class valid result |
 
-Four lifecycle labels describe real states: **开始研判 → 落子并记录 → 等待应验 → 应验复盘**.
-An unpersisted report cannot be called “落子”, and an unresolved forecast cannot be called
-“应验”.
+Four lifecycle labels describe real states: **Begin the assessment → Commit it to the record →
+Await resolution → Review the outcome**. An unrecorded report cannot be described as committed,
+and an unresolved forecast cannot be described as resolved.
 
 ## Quick start
 
@@ -102,8 +102,10 @@ python3 -m pip install "git+https://github.com/KaguraNanaga/youpu-reckoner.git"
 ```
 
 Core analysis requires **no API key**. Each run can write a same-name, self-contained, offline
-`.html` beside its Markdown report. The renderer supports English with `locale="en"` and keeps
-Chinese as its backward-compatible default. The optional local index binds only to `127.0.0.1`:
+`.html` beside its Markdown report. The Markdown, HTML, and SVG report pipeline automatically
+follows the language of the forecast question: an English question produces an English report and
+a Chinese question produces a Chinese report. Callers can override detection with `locale="en"`
+or `locale="zh-CN"`. The optional local index binds only to `127.0.0.1`:
 
 ```bash
 python3 scripts/serve_reports.py path/to/reports
@@ -151,8 +153,8 @@ cross-model review and real usage feedback then added operational targets, refer
 factor deduplication, analyst permits, ledgers, calibration gates, and the current presentation
 layer.
 
-“谱” means both having a grounded sense of something and maintaining a structured record such as
-a game score or genealogy. *Reckoner* evokes *dead reckoning*—navigating honestly without visible
+The name *Youpu* suggests both having a grounded sense of something and keeping a structured,
+reviewable record. *Reckoner* evokes *dead reckoning*—navigating honestly without visible
 landmarks—and a *day of reckoning*, when the record is checked against reality.
 
 ## Technical details

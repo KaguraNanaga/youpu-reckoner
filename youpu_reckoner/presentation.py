@@ -45,8 +45,11 @@ RISK_PHRASE_BANDS_EN: tuple[tuple[float, str], ...] = (
 
 _BAND_FLOORS = (0.0, 0.01, 0.10, 0.33, 0.66, 0.90)
 _URL_SCHEME = re.compile(r"https?://", re.IGNORECASE)
+_HAN_SCRIPT = re.compile(r"[\u3400-\u9fff]")
 SKILL_BRAND = "有谱 Reckoner"
 SKILL_TAGLINE = "有依据的判断，白纸黑字的验证（Forecast on the record）"
+SKILL_BRAND_EN = "Youpu Reckoner"
+SKILL_TAGLINE_EN = "Evidence-backed judgments, forecasts on the record"
 SHARE_CARD_DISCLAIMER = (
     "本图为结构化研判输出，不代表本 Skill 及其开发者的个人观点；"
     "不构成投资或决策建议。"
@@ -68,6 +71,19 @@ def _normalize_locale(locale: str) -> str:
 
 def _is_english(locale: str) -> bool:
     return _normalize_locale(locale) == "en"
+
+
+def _resolve_report_locale(report: MacroForecastReport, locale: str) -> str:
+    normalized = locale.strip().lower().replace("_", "-")
+    if normalized == "auto":
+        return "zh-CN" if _HAN_SCRIPT.search(report.target.question) else "en"
+    return _normalize_locale(locale)
+
+
+def _brand_copy(locale: str) -> tuple[str, str]:
+    if _is_english(locale):
+        return SKILL_BRAND_EN, SKILL_TAGLINE_EN
+    return SKILL_BRAND, SKILL_TAGLINE
 
 
 @dataclass(frozen=True)
@@ -347,11 +363,12 @@ def _wrap_card_detail(
     )
 
 
-def make_share_card(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
+def make_share_card(report: MacroForecastReport, *, locale: str = "auto") -> str:
     """Return a 1080x1440 SVG containing the complete, honest share card."""
 
-    locale = _normalize_locale(locale)
+    locale = _resolve_report_locale(report, locale)
     english = locale == "en"
+    brand, tagline = _brand_copy(locale)
     lower, upper = report.base_range
     worlds = 100
     counts = icon_array_counts(lower, upper, worlds=worlds)
@@ -483,8 +500,8 @@ def make_share_card(report: MacroForecastReport, *, locale: str = "zh-CN") -> st
   <rect width="1080" height="1440" fill="#F1EEE7" />
   <rect x="40" y="40" width="1000" height="1360" rx="28" fill="#FCFBF7" />
   <text x="112" y="112" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" letter-spacing="2" fill="#69665F">{_safe(eyebrow)}</text>
-  <text x="968" y="94" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="21" font-weight="650" letter-spacing="0.8" fill="#45433E">{_safe(SKILL_BRAND)}</text>
-  <text x="968" y="123" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#8A867C">{_safe(SKILL_TAGLINE)}</text>
+  <text x="968" y="94" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="21" font-weight="650" letter-spacing="0.8" fill="#45433E">{_safe(brand)}</text>
+  <text x="968" y="123" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#8A867C">{_safe(tagline)}</text>
   {title_svg}
   <rect x="112" y="320" width="{phrase_width}" height="58" rx="29" fill="#F6E4DE" />
   <text x="{phrase_center}" y="358" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="600" fill="#B64A35">{_safe(phrase)}</text>
@@ -672,6 +689,7 @@ def _page_header(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
     locale = _normalize_locale(locale)
     english = locale == "en"
     scope_names = _SCOPE_NAMES_EN if english else _SCOPE_NAMES
+    brand, tagline = _brand_copy(locale)
     title = _truncate(report.target.question.rstrip("？?。"), 80)
     target = report.target
     lower, upper = report.base_range
@@ -724,8 +742,8 @@ def _page_header(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
         )
     return (
         f'<header class="hero-copy"><div class="eyebrow"><span>{archive_label}</span>'
-        f'<span class="brand-lockup"><b>{_safe(SKILL_BRAND)}</b>'
-        f'<small>{_safe(SKILL_TAGLINE)}</small></span></div>'
+        f'<span class="brand-lockup"><b>{_safe(brand)}</b>'
+        f'<small>{_safe(tagline)}</small></span></div>'
         f'<h1>{_safe(title)}</h1>'
         f'<div class="hero-phrase">{_safe(phrase)}</div>'
         f'<div class="hero-range"><strong>{range_label}</strong>'
@@ -1051,11 +1069,12 @@ def _hero_share(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
 
 def _page_footer(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
     english = _is_english(locale)
+    brand, _ = _brand_copy(locale)
     fingerprint = report_fingerprint(report)[:10]
     if english:
         return (
             f'<footer><div class="ledger-line">'
-            f'<span>Rendered by <b>{_safe(SKILL_BRAND)} · presentation</b></span>'
+            f'<span>Rendered by <b>{_safe(brand)} · presentation</b></span>'
             f'<span>Report fingerprint <b>{fingerprint}</b></span>'
             f'<span>Permit <b>{_safe(report.permit.level.value)}</b></span></div>'
             f'<p class="disclaim">This dossier is a structured analyst judgment, not a statistical '
@@ -1064,7 +1083,7 @@ def _page_footer(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
         )
     return (
         f'<footer><div class="ledger-line">'
-        f'<span>研判渲染 <b>{_safe(SKILL_BRAND)} · presentation</b></span>'
+        f'<span>研判渲染 <b>{_safe(brand)} · presentation</b></span>'
         f'<span>报告指纹 <b>{fingerprint}</b></span>'
         f'<span>许可 <b>{_safe(report.permit.level.value)}</b></span></div>'
         f'<p class="disclaim">本档案为结构化分析师判断，非统计置信区间，不构成投资或决策建议。'
@@ -1317,11 +1336,12 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
 </html>''')
 
 
-def render_html_report(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
+def render_html_report(report: MacroForecastReport, *, locale: str = "auto") -> str:
     """Render a standalone dossier-style report with an exportable share card."""
 
-    locale = _normalize_locale(locale)
+    locale = _resolve_report_locale(report, locale)
     english = locale == "en"
+    brand, _ = _brand_copy(locale)
     lower, upper = report.base_range
     phrase = risk_phrase(lower, upper, locale=locale)
     title = _truncate(report.target.question.rstrip("？?。"), 80)
@@ -1346,7 +1366,7 @@ def render_html_report(report: MacroForecastReport, *, locale: str = "zh-CN") ->
         meta_phrase=_safe(phrase),
         # The interval is object-derived; escape it without the prose range scrubber.
         meta_range=escape(f"{_percent(lower)}–{_percent(upper)}", quote=True),
-        title=_safe(f"{'Forecast record' if english else '研判档案'} · {title} · {SKILL_BRAND}"),
+        title=_safe(f"{'Forecast record' if english else '研判档案'} · {title} · {brand}"),
         header=_page_header(report, locale=locale),
         hero_share=_hero_share(report, locale=locale),
         instrument=_scope_instrument(report, locale=locale),
@@ -1373,7 +1393,7 @@ def write_html_report(
     markdown_path: str | Path,
     *,
     open_browser: bool = True,
-    locale: str = "zh-CN",
+    locale: str = "auto",
 ) -> Path:
     """Write a same-name HTML sibling for an existing or planned Markdown report."""
 

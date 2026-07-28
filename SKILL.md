@@ -5,8 +5,16 @@ description: Forecast uncertain macro, geopolitical, economic, industry, market,
 
 # 有谱 Reckoner：question-first forecasting
 
-Use the product lockup exactly as **有谱 Reckoner** with the subtitle
-**有依据的判断，白纸黑字的验证（Forecast on the record）**.
+Match the product lockup to the report language:
+
+- Chinese: **有谱 Reckoner** — **有依据的判断，白纸黑字的验证（Forecast on the record）**.
+- English: **Youpu Reckoner** — **Evidence-backed judgments, forecasts on the record**.
+
+Mirror the user's language by default. Build target definitions, evidence explanations, and
+monitoring text in that language as well; do not merely translate the renderer chrome. An English
+question must produce an English Markdown report and use the automatic English HTML/SVG rendering
+path unless the user explicitly requests another language. A direct language request overrides
+question-language detection.
 
 Use lifecycle language precisely:
 
@@ -14,6 +22,10 @@ Use lifecycle language precisely:
 - **落子并记录** only after the user authorizes personal audit logging and the append succeeds;
 - **等待应验** for a recorded forecast that remains pending or disputed;
 - **应验复盘** for outcome resolution, scoring, calibration, and postmortem review.
+
+For English output, use the fixed equivalents **Begin the assessment → Commit it to the record →
+Await resolution → Review the outcome**. Do not insert the Chinese lifecycle labels into an
+otherwise English report.
 
 Never call an unpersisted report “落子”, and never call an unresolved forecast “应验”.
 
@@ -166,11 +178,12 @@ Use `MacroForecastReport` and `render_macro_report()` or follow its exact sectio
 In section 8, do not expand the order book or calculate a trade. Direct the user to contract audit
 mode if they want execution analysis.
 
-After writing the Markdown report, call `write_html_report(report, markdown_path, locale=...)`.
-Use `locale="en"` for an English-language analysis and `locale="zh-CN"` for Chinese; Chinese
-remains the backward-compatible default. The selected locale must govern the full interface,
-including the deterministic risk phrase, share card, dossier headings, and image-export status
-copy. This writes a same-name, self-contained HTML sibling and opens it only when a graphical
+After writing the Markdown report, call `write_html_report(report, markdown_path)`. Its default
+`locale="auto"` detects Chinese script in `report.target.question`; Chinese questions render in
+Chinese and other questions render in English. Use `locale="en"` or `locale="zh-CN"` only to
+override that result. The selected locale must govern the product lockup, deterministic risk
+phrase, share card, dossier headings, and image-export status copy. This writes a same-name,
+self-contained HTML sibling and opens it only when a graphical
 environment is available. On desktop, the first screen must place the conclusion and reading
 guide on the left and the exportable share card on the right; below 920px, stack the card
 immediately after the conclusion and before the dossier. Keep the checked-in 10×10 (100-world)

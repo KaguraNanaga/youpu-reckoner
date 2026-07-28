@@ -228,20 +228,36 @@ _NAKED_PROBABILITY_RANGE = re.compile(
     r"(?<![\d.])(?:100|\d{1,2})(?:\.\d+)?\s*(?:%|％)?\s*"
     r"(?:-|–|—|~|～|至|到)\s*(?:100|\d{1,2})(?:\.\d+)?\s*(?:%|％)"
 )
+_HAN_SCRIPT = re.compile(r"[\u3400-\u9fff]")
 
 
-def sanitize_probability_ranges(value: str) -> str:
+def sanitize_probability_ranges(value: str, *, locale: str = "zh-CN") -> str:
     """Remove prose probability ranges; renderers take numeric ranges only from objects."""
 
-    return _NAKED_PROBABILITY_RANGE.sub("[区间见估计对象]", value)
+    replacement = (
+        "[range disclosed by estimate object]"
+        if locale == "en" else "[区间见估计对象]"
+    )
+    return _NAKED_PROBABILITY_RANGE.sub(replacement, value)
+
+
+def _resolve_output_locale(report: MacroForecastReport, locale: str) -> str:
+    normalized = locale.strip().lower().replace("_", "-")
+    if normalized == "auto":
+        return "zh-CN" if _HAN_SCRIPT.search(report.target.question) else "en"
+    if normalized in {"zh", "zh-cn", "zh-hans"}:
+        return "zh-CN"
+    if normalized in {"en", "en-us", "en-gb"}:
+        return "en"
+    raise ValueError("locale must be one of: auto, zh-CN, en")
 
 
 def _percent(value: float) -> str:
     return f"{value * 100:.1f}%"
 
 
-def render_macro_report(report: MacroForecastReport) -> str:
-    """Render the default forecast report without contract execution details."""
+def _render_macro_report_zh(report: MacroForecastReport) -> str:
+    """Render the Chinese forecast report without contract execution details."""
 
     definitions = "\n".join(
         f"- {item.scope.value}: {sanitize_probability_ranges(item.definition)}；"
@@ -332,6 +348,111 @@ def render_macro_report(report: MacroForecastReport) -> str:
             "这里只比较报价与分析师区间；盘口、费用和收益属于合约审计模式。"
         )
     return "\n\n".join(sections) + "\n"
+
+
+def _render_macro_report_en(report: MacroForecastReport) -> str:
+    """Render the English forecast report without contract execution details."""
+
+    def clean(value: str) -> str:
+        return sanitize_probability_ranges(value, locale="en")
+    definitions = "\n".join(
+        f"- {item.scope.value}: {clean(item.definition)}; "
+        f"geography: {clean(item.geography)}; "
+        f"event type: {clean(item.event_type)}; "
+        f"threshold: {clean(item.threshold)}; "
+        f"occurrence rule: {clean(item.occurrence_rule)}; "
+        f"resolution basis: {clean(item.resolution_basis)}"
+        + (
+            f"; excluded: {clean(', '.join(item.near_misses))}"
+            if item.near_misses else ""
+        )
+        for item in report.target.definitions
+    )
+    center = (
+        f", central scenario {_percent(report.estimate.central_probability)}"
+        if report.estimate.central_probability is not None
+        else ""
+    )
+    pathways = "\n".join(
+        f"- [{item.pathway_id}] {clean(item.description)}; watch: "
+        + "; ".join(
+            f"{clean(indicator.description)} (trigger: {clean(indicator.trigger_note)}; "
+            f"source: {clean(indicator.check_source)})"
+            for indicator in item.indicators
+        )
+        + f"; falsifier: {clean('; '.join(item.falsifiers))}"
+        + (
+            f"; single-path analyst interval {_percent(item.analyst_interval[0])}–"
+            f"{_percent(item.analyst_interval[1])} (must not be combined into the total probability)"
+            if item.analyst_interval is not None
+            else ""
+        )
+        for item in report.pathways
+    )
+    factors = sorted({item.shared_factor.strip().lower() for item in report.signals})
+    signals = "\n".join(
+        f"- [{item.signal_id}] {item.channel.value} / {item.direction.value} / "
+        f"{item.strength.value}: {clean(item.strength_rationale)}; "
+        f"source: {clean(item.source)}; rival explanation: "
+        f"{clean(item.rival_explanation or 'Not applicable')}; falsifier: "
+        f"{clean(item.falsifier)}"
+        for item in report.signals
+    ) or "- No usable signals were obtained."
+    triggers = "\n".join(
+        f"- {clean(indicator.description)}: {clean(indicator.trigger_note)} "
+        f"({clean(indicator.check_source)})"
+        for pathway in report.pathways
+        for indicator in pathway.indicators
+    )
+    supplementary_ranges = "\n".join(
+        f"- {item.scope.value}: {_percent(item.plausible_lower)}–"
+        f"{_percent(item.plausible_upper)}; assumptions: "
+        f"{clean('; '.join(item.assumptions))}; relationship to base: "
+        f"{clean(item.relationship_to_base)}"
+        for item in report.scope_judgments
+    )
+    sections = [
+        "## 1. Target definition\n"
+        f"Original question: {clean(report.target.question)}\n\n"
+        f"Observation period: {report.target.horizon_start} → {report.target.horizon_end}\n\n"
+        f"{definitions}\n\n"
+        f"Adopted scope: {report.adopted_scope.value}.",
+        "## 2. Base interval\n"
+        f"{_percent(report.estimate.plausible_lower)}–"
+        f"{_percent(report.estimate.plausible_upper)}{center}; "
+        f"permit: {report.permit.level.value}."
+        + (
+            f"\n\nOther scope objects:\n{supplementary_ranges}"
+            if supplementary_ranges else ""
+        ),
+        "## 3. Scenario pathways and indicators\n"
+        f"{clean(report.coverage_note)}\n\n{pathways}",
+        "## 4. Evidence ledger\n"
+        f"{signals}\n\nDeduplicated factor families ({len(factors)}): "
+        f"{', '.join(factors) if factors else 'none'}.",
+        "## 5. Change since the previous forecast\n"
+        f"{clean(report.revision_note)}",
+        f"## 6. Revision triggers\n{triggers}",
+        "## 7. Main sources of uncertainty\n"
+        + "\n".join(f"- {clean(item)}" for item in report.uncertainty_sources),
+    ]
+    if report.market_quote_comparison is not None:
+        sections.append(
+            "## 8. Market quote comparison\n"
+            f"{clean(report.market_quote_comparison)}\n\n"
+            "This section only compares the quote with the analyst interval; order books, fees, "
+            "and returns belong to contract-audit mode."
+        )
+    return "\n\n".join(sections) + "\n"
+
+
+def render_macro_report(report: MacroForecastReport, *, locale: str = "auto") -> str:
+    """Render a language-matched forecast report without execution details."""
+
+    resolved = _resolve_output_locale(report, locale)
+    if resolved == "en":
+        return _render_macro_report_en(report)
+    return _render_macro_report_zh(report)
 
 
 __all__ = [

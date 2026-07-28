@@ -543,7 +543,12 @@ class PresentationTests(unittest.TestCase):
 
     def test_english_card_and_report_use_english_interface_copy(self):
         candidate = english_report()
-        svg = make_share_card(candidate, locale="en")
+        markdown = render_macro_report(candidate)
+        self.assertIn("## 1. Target definition", markdown)
+        self.assertIn("## 7. Main sources of uncertainty", markdown)
+        self.assertNotRegex(markdown, r"[\u3400-\u9fff]")
+
+        svg = make_share_card(candidate)
         self.assertEqual(svg.count('class="icon-solid"'), 18)
         self.assertEqual(svg.count('class="icon-halftone"'), 14)
         self.assertEqual(svg.count('class="icon-quiet"'), 68)
@@ -556,12 +561,12 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("18–32%", svg)
         self.assertIn("A meaningful possibility", svg)
         self.assertIn("Analyst judgment · uncalibrated", svg)
+        self.assertIn("Youpu Reckoner", svg)
+        self.assertIn("Evidence-backed judgments, forecasts on the record", svg)
         self.assertIn("not the personal view of the Skill or its developers", svg)
-        self.assertNotIn("观察期｜", svg)
-        self.assertNotIn("基准口径", svg)
-        self.assertNotIn("分析师判断", svg)
+        self.assertNotRegex(svg, r"[\u3400-\u9fff]")
 
-        html = render_html_report(candidate, locale="en-US")
+        html = render_html_report(candidate)
         self.assertIn('<html lang="en">', html)
         self.assertIn("FORECAST RECORD", html)
         self.assertIn("Save as image", html)
@@ -572,8 +577,16 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("Scenario pathways — how the event could unfold", html)
         self.assertIn("Revision triggers — what would change the judgment", html)
         self.assertIn("Main sources of uncertainty", html)
-        self.assertNotIn("保存为图片", html)
-        self.assertNotIn("研判档案 · FORECAST RECORD", html)
+        self.assertIn("Youpu Reckoner", html)
+        self.assertNotRegex(html, r"[\u3400-\u9fff]")
+
+        explicit_english = render_html_report(candidate, locale="en-US")
+        self.assertEqual(html, explicit_english)
+        explicit_chinese = render_html_report(candidate, locale="zh")
+        self.assertIn('<html lang="zh-CN">', explicit_chinese)
+        self.assertIn("有谱 Reckoner", explicit_chinese)
+        chinese_markdown = render_macro_report(candidate, locale="zh-CN")
+        self.assertIn("## 1. 目标口径", chinese_markdown)
 
     def test_write_html_report_creates_same_name_sibling(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -582,16 +595,17 @@ class PresentationTests(unittest.TestCase):
             self.assertEqual(output, markdown.with_suffix(".html"))
             self.assertIn("<!doctype html>", output.read_text(encoding="utf-8"))
 
-    def test_write_html_report_accepts_english_locale(self):
+    def test_write_html_report_auto_detects_english_question(self):
         with tempfile.TemporaryDirectory() as directory:
             markdown = Path(directory) / "ukraine-demo.md"
             output = write_html_report(
                 english_report(),
                 markdown,
                 open_browser=False,
-                locale="en",
             )
-            self.assertIn('<html lang="en">', output.read_text(encoding="utf-8"))
+            html = output.read_text(encoding="utf-8")
+            self.assertIn('<html lang="en">', html)
+            self.assertNotRegex(html, r"[\u3400-\u9fff]")
 
 
 if __name__ == "__main__":

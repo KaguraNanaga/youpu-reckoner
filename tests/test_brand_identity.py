@@ -69,6 +69,10 @@ class BrandIdentityTests(unittest.TestCase):
             self.assertTrue(payload.startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertGreater(len(payload), 10_000)
 
+    def test_english_readme_contains_no_chinese_script(self):
+        readme = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        self.assertNotRegex(readme, r"[\u3400-\u9fff]")
+
 
 if __name__ == "__main__":
     unittest.main()
