@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Additional provenance notice
+
+Substantial portions of this software were initially derived from the project
+available at:
+
+https://github.com/komako-workshop/digital-oracle
+
+The upstream copyright and license notice are retained above. Youpu Reckoner
+has since independently revised its architecture, methodology, product
+language, and implementation. This provenance notice records source history
+only; it does not imply endorsement, affiliation, or a shared methodology.

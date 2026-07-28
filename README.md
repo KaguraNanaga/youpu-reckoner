@@ -125,13 +125,7 @@ python3 scripts/serve_reports.py path/to/reports
 才加载。未获授权时，它不会把你的问题写入个人审计日志；长期研究用固定市场面板与个人日志严格
 隔离。
 
-## 出身
-
-本项目源自 [komako-workshop 的原始项目](https://github.com/komako-workshop/digital-oracle)，
-并保留 MIT 许可归属。后续架构把核心对象从“合约”改为“问题”，也不再把有效
-市场假说当作默认前提：**没有人保证市场是对的，所以每一种概率声称都要出示资格。** 此后项目
-经过多轮跨模型评审与真实使用反馈，逐步加入问题口径、参考类、证据去重、分析师许可、日志、
-校准和呈现层门控。
+## 名字
 
 名字里的“谱”，既是“心里有谱”的谱，也是棋谱、家谱的谱——成体系、可回查的记录。
 Reckoner 取自 *dead reckoning*（看不见地标时依据已有信息推算位置）与 *day of reckoning*
@@ -225,4 +219,4 @@ python3 -m unittest discover -s tests
 
 ## License
 
-MIT © 2026 komako-workshop — see [LICENSE](LICENSE).
+本项目采用 MIT 许可证，许可与来源说明详见 [LICENSE](LICENSE)。
