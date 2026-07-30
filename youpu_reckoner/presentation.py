@@ -1049,9 +1049,12 @@ def _hero_share(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
         return (
             '<aside class="hero-share" aria-label="Shareable forecast card">'
             '<div class="share-kicker">FORECAST SUMMARY · SHARE CARD</div>'
+            '<div class="share-card-frame">'
             f'{make_share_card(report, locale=locale)}'
+            '<img id="share-card-image" alt="Shareable forecast card as a saveable image" hidden>'
+            '</div>'
             '<div class="actions"><button id="save-image" type="button">Save as image</button>'
-            '<span class="save-note">2× PNG · or press and hold the card</span></div>'
+            '<span class="save-note">2× PNG · or press and hold the image</span></div>'
             '<p class="hero-share-note">The card keeps only the event definition, interval, '
             '100-world array, permit state, report fingerprint, and embedded disclaimer. '
             'Monitoring details remain in the full dossier below.</p></aside>'
@@ -1059,9 +1062,12 @@ def _hero_share(report: MacroForecastReport, *, locale: str = "zh-CN") -> str:
     return (
         '<aside class="hero-share" aria-label="可分享风险卡">'
         '<div class="share-kicker">研判摘要 · SHARE CARD</div>'
+        '<div class="share-card-frame">'
         f'{make_share_card(report, locale=locale)}'
+        '<img id="share-card-image" alt="可长按保存的研判分享图片" hidden>'
+        '</div>'
         '<div class="actions"><button id="save-image" type="button">保存为图片</button>'
-        '<span class="save-note">2× PNG · 或长按卡片保存</span></div>'
+        '<span class="save-note">2× PNG · 也可长按图片保存</span></div>'
         '<p class="hero-share-note">卡片只保留事件、区间、100 世界点阵、许可状态、报告指纹和'
         '随图免责声明；监测指标留在下方完整档案中。</p></aside>'
     )
@@ -1109,6 +1115,7 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
       --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
       --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace; }
     * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { max-width:100%; overflow-x:hidden; }
     body { background:var(--bg); color:var(--ink); font-family:var(--sans);
       font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased; }
     .hero-shell { min-height:100svh; margin:0; display:grid; align-items:center;
@@ -1186,17 +1193,18 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
     .sig:last-of-type { border-bottom:1px solid var(--line); }
     .sig-row { display:grid; grid-template-columns:88px 66px 60px 1fr; gap:14px;
       padding:13px 18px; align-items:baseline; }
+    .sig-row > *, .sig-body { min-width:0; }
     .sig-id { font-family:var(--mono); font-size:11.5px; color:var(--sub); }
     .dir { font-family:var(--mono); font-size:12.5px; white-space:nowrap; }
     .dir.raise { color:var(--raise); } .dir.lower { color:var(--lower); }
     .dir.ambig { color:var(--ambig); }
     .strength { font-family:var(--mono); font-size:12px; letter-spacing:2px; }
-    .sig-body .src { font-size:13px; font-weight:500; }
+    .sig-body .src { font-size:13px; font-weight:500; overflow-wrap:anywhere; }
     .sig-body .why { font-size:13px; color:#3A4045; margin-top:2px; }
     .sig details { margin-top:6px; }
     .sig summary { font-size:12px; color:var(--sub); cursor:pointer; font-family:var(--mono); }
     .sig details p { font-size:12.5px; color:var(--sub); border-left:2px solid var(--line);
-      padding:6px 0 2px 10px; margin-top:6px; }
+      padding:6px 0 2px 10px; margin-top:6px; overflow-wrap:anywhere; }
     .dedup { font-size:13px; color:var(--sub); background:var(--chip);
       padding:12px 16px; margin-top:14px; border:1px solid var(--line); }
     .dedup b { color:var(--ink); }
@@ -1220,9 +1228,14 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
     ul.flat li { font-size:13.5px; padding:9px 0; border-bottom:1px solid var(--line); }
     ul.flat li:last-child { border-bottom:none; }
     .hero-share { min-width:0; text-align:center; }
+    .share-card-frame { min-width:0; position:relative; }
     .share-kicker { margin:0 0 8px; text-align:center; }
-    #share-card { width:auto; height:min(72svh,720px); max-width:100%; display:block; margin:0 auto;
+    #share-card, #share-card-image { width:auto; height:min(72svh,720px); max-width:100%;
+      display:block; margin:0 auto;
       filter:drop-shadow(0 20px 50px rgba(23,25,27,.10)); }
+    #share-card-image { -webkit-touch-callout:default; -webkit-user-select:auto;
+      user-select:auto; touch-action:auto; }
+    #share-card-image[hidden], #share-card.share-card-source-hidden { display:none !important; }
     .actions { display:flex; justify-content:center; align-items:center; gap:12px;
       flex-wrap:wrap; margin:14px 0 10px; }
     button { border:0; border-radius:999px; background:var(--ink); color:white;
@@ -1239,7 +1252,7 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
       .hero-shell { min-height:auto; padding:38px 24px 54px; }
       .hero-grid { grid-template-columns:1fr; gap:34px; }
       .hero-copy { max-width:720px; margin:0 auto; }
-      #share-card { width:min(100%,440px); height:auto; }
+      #share-card, #share-card-image { width:min(100%,440px); height:auto; }
     }
     @media (max-width:600px) {
       .hero-shell { padding:28px 12px 44px; }
@@ -1250,8 +1263,16 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
       .hero-dek { font-size:15px; }
       .hero-watch, .hero-copy .meta { display:none; }
       .page { padding:32px 16px 56px; }
+      h1, h2, p, li, dd, summary, .note, .scope, .path, .trig {
+        overflow-wrap:anywhere; word-break:break-word; }
+      .instrument { padding:22px 14px 14px; overflow:hidden; }
+      .scope .row1 { align-items:flex-start; flex-wrap:wrap; }
       .paths { grid-template-columns:1fr; }
-      .sig-row { grid-template-columns:74px 58px 52px 1fr; gap:8px; }
+      .sig-row { grid-template-columns:max-content max-content 1fr; gap:8px 12px;
+        padding:14px 12px; align-items:center; }
+      .sig-body { grid-column:1 / -1; padding-top:4px; overflow-wrap:anywhere;
+        word-break:break-word; }
+      .strength { justify-self:start; }
       .trig { grid-template-columns:1fr; gap:4px; }
     }
     @media print {
@@ -1262,7 +1283,7 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
       .actions { display:none !important; }
       .hero-share-note, .share-kicker { display:none; }
       .dossier-body > section, .instrument { break-inside:avoid; }
-      #share-card { filter:none; width:320px; height:auto; }
+      #share-card, #share-card-image { filter:none; width:320px; height:auto; }
     }
   </style>
 </head>
@@ -1286,24 +1307,46 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
   </main>
   <script>
     const saveButton = document.getElementById("save-image");
+    const shareCard = document.getElementById("share-card");
+    const shareCardImage = document.getElementById("share-card-image");
     function setExportState(state, label) {
       saveButton.dataset.exportState = state;
       saveButton.textContent = label;
       saveButton.disabled = state === "working";
     }
-    saveButton.addEventListener("click", function () {
-      setExportState("working", "$export_working");
-      const svg = document.getElementById("share-card");
-      const xml = new XMLSerializer().serializeToString(svg);
+    function renderShareCardCanvas(width, height, onReady, onError) {
+      const xml = new XMLSerializer().serializeToString(shareCard);
       const source = new Blob([xml], {type: "image/svg+xml;charset=utf-8"});
       const objectUrl = URL.createObjectURL(source);
       const image = new Image();
       image.onload = function () {
         const canvas = document.createElement("canvas");
-        canvas.width = 2160; canvas.height = 2880;
+        canvas.width = width; canvas.height = height;
         const context = canvas.getContext("2d");
-        context.drawImage(image, 0, 0, 2160, 2880);
+        context.drawImage(image, 0, 0, width, height);
         URL.revokeObjectURL(objectUrl);
+        onReady(canvas);
+      };
+      image.onerror = function () {
+        URL.revokeObjectURL(objectUrl);
+        onError();
+      };
+      image.src = objectUrl;
+    }
+    function prepareLongPressImage() {
+      renderShareCardCanvas(1080, 1440, function (canvas) {
+        shareCardImage.onload = function () {
+          shareCardImage.hidden = false;
+          shareCard.classList.add("share-card-source-hidden");
+        };
+        shareCardImage.src = canvas.toDataURL("image/png");
+      }, function () {
+        shareCardImage.hidden = true;
+      });
+    }
+    saveButton.addEventListener("click", function () {
+      setExportState("working", "$export_working");
+      renderShareCardCanvas(2160, 2880, function (canvas) {
         canvas.toBlob(function (blob) {
           if (!blob) {
             setExportState("failed", "$export_failed");
@@ -1324,13 +1367,11 @@ _HTML_TEMPLATE = Template(r'''<!doctype html>
             setExportState("idle", "$export_idle");
           }, 5000);
         }, "image/png");
-      };
-      image.onerror = function () {
-        URL.revokeObjectURL(objectUrl);
+      }, function () {
         setExportState("failed", "$export_failed");
-      };
-      image.src = objectUrl;
+      });
     });
+    prepareLongPressImage();
   </script>
 </body>
 </html>''')
@@ -1348,14 +1389,14 @@ def render_html_report(report: MacroForecastReport, *, locale: str = "auto") -> 
     export_labels = (
         {
             "export_working": "Generating…",
-            "export_failed": "Export failed — press and hold the card to save",
+            "export_failed": "Export failed — press and hold the image to save",
             "export_complete": "Image ready",
             "export_idle": "Save as image",
         }
         if english else
         {
             "export_working": "正在生成…",
-            "export_failed": "生成失败，请长按卡片保存",
+            "export_failed": "生成失败，可长按图片保存",
             "export_complete": "图片已生成",
             "export_idle": "保存为图片",
         }

@@ -55,6 +55,7 @@ class BrandIdentityTests(unittest.TestCase):
         interface = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
         self.assertIn("name: youpu-reckoner", skill)
         self.assertIn('name = "youpu-reckoner"', project)
+        self.assertIn('requires-python = ">=3.10"', project)
         self.assertIn("$youpu-reckoner", interface)
 
     def test_readme_demo_images_are_checked_in(self):
